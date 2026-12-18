@@ -246,7 +246,7 @@ def _examples() -> Dict[str, Dict[str, Any]]:
         "connection.disconnected": env(
             "connection.disconnected", {"connection": {**conn, "status": "needs_reconnect"}}
         ),
-        "connection.sync_completed": env("connection.sync_completed", {"connection": conn}),
+        "connection.sync_completed": env("connection.sync_completed", {"connection": conn, "initial": True}),
         "invoice.extracted": env(
             "invoice.extracted", {"invoice": {**inv, "details_status": "pending", "details": None}}
         ),
@@ -275,6 +275,8 @@ def test_example_events_validate_and_round_trip(event_type: str) -> None:
     assert event == example
     if event["type"] == "connection.disconnected":
         assert event["data"]["connection"]["status"] == "needs_reconnect"  # narrowed: Event_ConnectionDisconnected
+    elif event["type"] == "connection.sync_completed":
+        assert event["data"].get("initial") is True  # narrowed: Event_ConnectionSyncCompleted
     elif event["type"] == "invoice.details_ready":
         assert event["data"]["invoice"]["id"].startswith("inv_")  # narrowed: Event_InvoiceDetailsReady
     elif event["type"] == "usage.limit_reached":

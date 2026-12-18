@@ -26,6 +26,7 @@ __all__ = [
     "ErrorError",
     "Event",
     "EventConnectionData",
+    "EventConnectionSyncCompletedData",
     "EventInvoiceData",
     "EventLimitReachedData",
     "EventList",
@@ -69,7 +70,7 @@ __all__ = [
 ]
 
 
-# Platform a connection reads invoices from. `mock` exists on staging only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.
+# Platform a connection reads invoices from. `mock` exists in test environments only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.
 PlatformId = Literal["gmail", "outlook", "amazon_business", "meta_ads", "imap", "mock"]
 
 
@@ -86,7 +87,7 @@ class ConnectSession(TypedDict):
     created_at: Optional[str]
 
 
-# A platform an end-user can connect, as listed by `GET /v1/platforms`. The staging-only `mock` value of `PlatformId` is never accepted as input.
+# A platform an end-user can connect, as listed by `GET /v1/platforms`. The `mock` value of `PlatformId` (test environments only) is never accepted as input.
 ConnectablePlatformId = Literal["gmail", "outlook", "amazon_business", "meta_ads", "imap"]
 
 
@@ -221,6 +222,11 @@ class Event_ConnectionDisconnected(TypedDict):
     data: EventConnectionData
 
 
+class EventConnectionSyncCompletedData(TypedDict):
+    connection: Connection
+    initial: NotRequired[bool]
+
+
 class Event_ConnectionSyncCompleted(TypedDict):
     id: str
     object: Literal["event"]
@@ -228,7 +234,7 @@ class Event_ConnectionSyncCompleted(TypedDict):
     api_version: Literal["2026-12-15"]
     created_at: str
     user_id: Optional[str]
-    data: EventConnectionData
+    data: EventConnectionSyncCompletedData
 
 
 class EventTestData(TypedDict):
@@ -413,7 +419,7 @@ class EventWithDeliveries(TypedDict):
     api_version: Literal["2026-12-15"]
     created_at: str
     user_id: Optional[str]
-    data: Union[EventConnectionData, EventInvoiceData, EventLimitReachedData, EventTestData]
+    data: Union[EventConnectionData, EventConnectionSyncCompletedData, EventInvoiceData, EventLimitReachedData, EventTestData]
     deliveries: List[Delivery]
 
 

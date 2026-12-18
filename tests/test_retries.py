@@ -355,3 +355,33 @@ def test_read_methods_are_retried_on_408_and_425() -> None:
     )
     assert rec.sync_client().users.get("usr_1") == USER
     assert rec.sleeps == [0.5, 1.0]
+
+
+def test_is_replayed_reads_the_header() -> None:
+    assert _base.is_replayed(httpx.Headers({"Idempotent-Replayed": "true"}))
+    assert _base.is_replayed(httpx.Headers({"idempotent-replayed": " TRUE "}))
+    assert not _base.is_replayed(httpx.Headers({"idempotent-replayed": "false"}))
+    assert not _base.is_replayed(httpx.Headers())
+
+
+@pytest.mark.parametrize(
+    ("status", "code", "retry_after"),
+    [(504, "upstream_timeout", False), (503, "x", True), (500, "x", True), (429, "x", True), (502, "x", False)],
+)
+def test_a_replayed_answer_is_never_retried(status: int, code: str, retry_after: bool) -> None:
+    assert not _base.should_retry_response("POST", True, status, code, retry_after, replayed=True)
+    assert not _base.should_retry_response("GET", False, status, code, retry_after, replayed=True)
+
+
+def test_a_replayed_504_is_surfaced_after_one_attempt() -> None:
+    rec = Recorder(
+        api_error(504, "api_error", "upstream_timeout", headers={"Idempotent-Replayed": "true"}),
+        json_response({"id": "conn_1"}, status=202),
+    )
+    with pytest.raises(APIError) as info:
+        rec.sync_client().connections.sync("conn_1", idempotency_key="k-1")
+    assert info.value.status == 504
+    assert info.value.headers is not None
+    assert info.value.headers.get("idempotent-replayed") == "true"
+    assert len(rec.requests) == 1
+    assert rec.requests[0].headers.get("idempotency-key") == "k-1"

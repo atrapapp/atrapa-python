@@ -162,16 +162,19 @@ except ConflictError as err:
 
 - Every POST carries an `Idempotency-Key` (a random UUID unless you pass `idempotency_key=`); the SDK's
   retries resend the same key.
-- What the API does with the key: it **stores** (and replays for 24 h) every 2xx, every other 4xx and a **500
-  produced after the request started running**: the outcome of that 500 is unknown (the write may have been
-  saved), so the same key never runs the request again. It **releases** the key (a retry with it runs the request
-  again) after 408, 425, 429, any answer with `Retry-After`, every 5xx other than that 500 (501, 502, 503, 504),
+- What the API does with the key: it **stores** (and replays for 24 h) every 2xx, every other 4xx, and a **500
+  or 504 `upstream_timeout` produced after the request started running** (the 504: it ran past its time limit
+  and was cut): the outcome is unknown (the write may have been saved), so the same key never runs the request
+  again. It **releases** the key (a retry with it runs the request again) after 408, 425, 429, any answer with
+  `Retry-After`, every other 5xx (501, 502, 503, and a 504 from before the request started running),
   the 409 codes `sync_in_progress`, `request_in_progress`, `billing_unavailable`, and any failure before the
   request reached its handler. While the first request with a key runs (up to 30 s), the same key answers 409
   `request_in_progress` with `Retry-After: 2`.
 - A replayed answer carries the header `Idempotent-Replayed: true`, a replayed error too: read it with
   `err.headers is not None and err.headers.get("idempotent-replayed") == "true"` (the stored error's body and
-  `request_id` are the original ones).
+  `request_id` are the original ones). **A replayed answer is never retried**, whatever its status: every retry
+  with the same key would get the same stored answer, so the SDK raises it at once (for example a stored 504
+  `upstream_timeout`: check with a GET whether the write happened).
 - Retried (up to `max_retries`, backoff 0.5 s → 8 s with jitter, honouring `Retry-After` in seconds or as an
   HTTP date):
   - every method: 429;
@@ -211,10 +214,12 @@ except ConflictError as err:
       # Later: the same key returns the first request's stored answer instead of running it again.
       atrapa.connections.sync(connection_id, idempotency_key=key)
   ```
-- If the API is stopped mid-request (the edge answers 502/504), the SDK retries with the same key and, while the
-  key is still locked (up to 120 s), ends with `IdempotencyError` `request_in_progress`; the request may have
-  run, so check with a GET before calling again. After the lock runs out, a retry with that key runs the
-  request again, so a write saved just before the stop can happen twice.
+- If the API is stopped mid-request (the edge answers 502/504), the SDK retries with the same key. If the API
+  recorded a 504 for the key, the retry gets it replayed and the SDK raises that 504 (above). If no result could
+  be recorded, the key stays locked for 120 s from the first request's start and the retries end with
+  `IdempotencyError` `request_in_progress`. Either way the request may have run, so check with a GET before
+  calling again. After the lock runs out, a retry with that key runs the request again, so a write saved just
+  before the stop can happen twice.
 - All waits of one call share a budget (`max_retry_time`, 60 s by default); a longer `Retry-After` is cut to
   what is left, and no attempt starts once it is spent. The per-attempt `timeout` applies to every attempt.
 - A DELETE retried after a lost response can answer 404: that is the normal `NotFoundError`, the object was
@@ -250,8 +255,23 @@ def atrapa_events():
     # At-least-once delivery: skip event["id"] values you have already processed.
     if event["type"] == "invoice.details_ready":
         save_invoice(event["data"]["invoice"])
+    elif event["type"] == "connection.disconnected":
+        notify_user(event["data"]["connection"])
+    elif event["type"] == "connection.sync_completed" and event["data"].get("initial") is True:
+        mark_ready(event["data"]["connection"])
     return "", 200
 ```
+
+Connection events:
+
+- `connection.sync_completed` is sent when a sync of the connection finished successfully
+  (`event["data"].get("initial")` is `True` for the connection's first one; older events have no `initial`);
+  detection runs about once a minute, and two syncs of the same connection that finish within about two minutes
+  of each other are reported once. For the result of a manual sync without waiting, read `connections.get(id)`
+  (`status`, `last_synced_at`).
+- `connection.disconnected` arrives when an active connection's credentials or session stop working (it then
+  shows `needs_reconnect`). It is **not** sent for your own disable (`connections.disable()`) or delete of a
+  connection.
 
 FastAPI: `payload = await request.body()` then the same `construct_event(payload, request.headers.get("atrapa-signature"), secret)`.
 

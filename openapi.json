@@ -4,7 +4,7 @@
     "title": "Atrapa API",
     "version": "1.0.0",
     "summary": "Collect invoices from your users' mailboxes and ad accounts.",
-    "description": "Atrapa (by Vuala) connects your end-users' Gmail, Outlook, IMAP, Amazon Business and Meta Ads accounts, extracts their invoices and reads the documents (OCR).\n\n**Authentication.** `/v1` uses an API key: `Authorization: Bearer atr_live_…` (server-side only).\n\n**AI assistants.** AI assistants connect through the MCP endpoint shown on the dashboard AI agents page; it is not part of this REST reference.\n\n**Errors.** Every non-2xx response has the body `{\"error\": {\"type\", \"code\", \"message\", \"request_id\", \"param?\"}}`. An object that belongs to another account is a 404, never a 403. Not listed on each operation: 413 `invalid_request_error/payload_too_large` (a JSON body over 1 MiB), 415 `invalid_request_error/unsupported_media_type` (a body in a content type the API does not read; send `application/json`), and 404 `not_found_error/route_not_found` for a method and path the API does not serve. A request that does not come through `https://vualapp.com` (for example straight to the origin) is refused with 403 `permission_error/origin_not_allowed`.\n\n**Responses every operation can return.** Every operation needs authentication and is rate limited, so each one lists 401, 429, 500 and 503. A 503 is `service_unavailable/atrapa_disabled` while Atrapa is temporarily switched off, or `api_error/service_unavailable` when the service cannot read its own on/off switch (a fault, not a planned stop); it applies to the whole API, the dashboard API included.\n\n**Answers from the vualapp.com edge.** These come from the edge in front of the API, with the same body and a request id from the edge, and are not listed on each operation: 502 `api_error/upstream_unavailable` when the API could not be reached, 504 `api_error/upstream_timeout` when it did not answer in time, and 503 `service_unavailable/atrapa_disabled` (with `Retry-After`) whenever the edge cannot forward to the API: Atrapa switched off there, or the edge not configured for it. Such a request is not forwarded anywhere. Retry later; for a `POST`, retry with the same `Idempotency-Key`.\n\n**Pagination.** Lists take `limit` (1–100, default 20) and `cursor`, newest first, and return `{\"object\": \"list\", \"data\", \"has_more\", \"next_cursor\"}`.\n\n**Idempotency.** Every `POST` on `/v1` accepts an optional `Idempotency-Key` header (24 h). A replay returns the stored response with `Idempotent-Replayed: true`. A response that carries a secret is stored without it, so a replay never shows the secret again: replaying `POST /v1/event-subscriptions` returns the subscription without `secret`. **Stored** under the key (final for it, replayed for 24 h): every 2xx, every other 4xx, and a 500 produced after the request started running: its outcome is unknown (the write may have been saved), so the same key never runs the request again; the replay carries the original body and request id. **Released** (a retry with the same key runs the request again): 408, 425, 429, any answer with `Retry-After`, every 501, 502, 503 and 504 (for example 503 `dependency_unavailable` or `atrapa_disabled`), the 409 codes `sync_in_progress`, `request_in_progress` and `billing_unavailable`, and any refusal before the request started running (an invalid `Idempotency-Key`, authentication, rate limit). While the first request with a key is running (it can run for up to 30 s), the same key answers 409 `request_in_progress` with `Retry-After: 2`: ask again with the same key after that many seconds (a new key could run the request twice); this answer is never stored. A replayed error (a stored 400, 404, 409 or 500) also carries `Idempotent-Replayed: true`. If the API is stopped mid-request (it ran past its time limit; the edge then answers 504), the key stays locked for 120 s and a retry after that runs the request again, so a write saved just before the stop can happen twice: if that matters, check with a `GET` before retrying after a 504. `DELETE` takes no idempotency key: a repeated `DELETE` of an object that is already deleted answers 404 `resource_missing`.\n\n**Rate limits.** Per API key, per minute (default 600). Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`; a 429 adds `Retry-After`.\n\n**Ids.** `usr_`, `conn_`, `inv_`, `dst_`, `cs_`, `evt_`, `esub_`, `dlv_`, `key_` followed by 32 lowercase hex characters. A path id that does not have this exact form is answered 404 `resource_missing`, like an id that does not exist. Objects of your own account (not an end-user) have `user_id: null`; filters accept `user_id=self`.\n\n**Events** are signed with `Atrapa-Signature` (see the webhooks section) and delivered at least once. A failed delivery is retried with exponential backoff for up to 72 hours; a manual resend restarts that window. An endpoint that does not answer at all (timeout, refused connection) is tried again after a growing pause, from 1 to 15 minutes, and at once after a test event or a resend. Reject a request whose signature timestamp is more than 5 minutes from now, in either direction (too old or in the future).",
+    "description": "Atrapa (by Vuala) connects your end-users' Gmail, Outlook, IMAP, Amazon Business and Meta Ads accounts, extracts their invoices and reads the documents (OCR).\n\n**Authentication.** `/v1` uses an API key: `Authorization: Bearer atr_live_…` (server-side only).\n\n**AI assistants.** AI assistants connect through the MCP endpoint shown on the dashboard AI agents page; it is not part of this REST reference.\n\n**Errors.** Every non-2xx response has the body `{\"error\": {\"type\", \"code\", \"message\", \"request_id\", \"param?\"}}`. An object that belongs to another account is a 404, never a 403. Not listed on each operation: 413 `invalid_request_error/payload_too_large` (a JSON body over 1 MiB), 415 `invalid_request_error/unsupported_media_type` (a body in a content type the API does not read; send `application/json`), and 404 `not_found_error/route_not_found` for a method and path the API does not serve. A request that does not come through `https://vualapp.com` (for example straight to the origin) is refused with 403 `permission_error/origin_not_allowed`.\n\n**Responses every operation can return.** Every operation needs authentication and is rate limited, so each one lists 401, 429, 500 and 503. A 503 is `service_unavailable/atrapa_disabled` while Atrapa is temporarily switched off, or `api_error/service_unavailable` when the service cannot read its own on/off switch (a fault, not a planned stop); it applies to the whole API, the dashboard API included.\n\n**Answers from the vualapp.com edge.** These come from the edge in front of the API, with the same body and a request id from the edge, and are not listed on each operation: 502 `api_error/upstream_unavailable` when the API could not be reached, 504 `api_error/upstream_timeout` when it did not answer in time, and 503 `service_unavailable/atrapa_disabled` (with `Retry-After`) whenever the edge cannot forward to the API: Atrapa switched off there, or the edge not configured for it. Such a request is not forwarded anywhere. Retry later; for a `POST`, retry with the same `Idempotency-Key`.\n\n**Pagination.** Lists take `limit` (1–100, default 20) and `cursor`, newest first, and return `{\"object\": \"list\", \"data\", \"has_more\", \"next_cursor\"}`.\n\n**Idempotency.** Every `POST` on `/v1` accepts an optional `Idempotency-Key` header (24 h). A replay returns the stored response with `Idempotent-Replayed: true`. A response that carries a secret is stored without it, so a replay never shows the secret again: replaying `POST /v1/event-subscriptions` returns the subscription without `secret`. **Stored** under the key (final for it, replayed for 24 h): every 2xx, every other 4xx, and a 500 or 504 `api_error/upstream_timeout` produced after the request started running (the 504: the request ran past its time limit and was cut): its outcome is unknown (the write may have been saved), so the same key never runs the request again; the replay carries the original body and request id. Retrying such a 504 with the same key is safe: it returns the recorded 504 with `Idempotent-Replayed: true` and never runs the request a second time; to learn whether the write happened, check with a `GET`. **Released** (a retry with the same key runs the request again): 408, 425, 429, any answer with `Retry-After`, every 501, 502 and 503 (for example 503 `dependency_unavailable` or `atrapa_disabled`), a 504 from before the request started running, the 409 codes `sync_in_progress`, `request_in_progress` and `billing_unavailable`, and any refusal before the request started running (an invalid `Idempotency-Key`, authentication, rate limit). While the first request with a key is running (it can run for up to 30 s), the same key answers 409 `request_in_progress` with `Retry-After: 2`: ask again with the same key after that many seconds (a new key could run the request twice); this answer is never stored. A replayed error (a stored 400, 404, 409, 500 or 504) also carries `Idempotent-Replayed: true`. If no result could be recorded for the first request (the API was stopped mid-request, or it did not answer at all and the edge or the API's own last-resort timeout answered 504), the key stays locked for 120 s from that request's start: until then a retry with the same key answers 409 `request_in_progress` (so a retried 504 answers either the recorded 504 or this 409), and a retry after that runs the request again, so a write saved just before the stop can happen twice: if that matters, check with a `GET` before retrying after such a 504. `DELETE` takes no idempotency key: a repeated `DELETE` of an object that is already deleted answers 404 `resource_missing`.\n\n**Rate limits.** Per API key, per minute (default 600). Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`; a 429 adds `Retry-After`.\n\n**Ids.** `usr_`, `conn_`, `inv_`, `dst_`, `cs_`, `evt_`, `esub_`, `dlv_`, `key_` followed by 32 lowercase hex characters. A path id that does not have this exact form is answered 404 `resource_missing`, like an id that does not exist. Objects of your own account (not an end-user) have `user_id: null`; filters accept `user_id=self`.\n\n**Events** are signed with `Atrapa-Signature` (see the webhooks section) and delivered at least once. A failed delivery is retried with exponential backoff for up to 72 hours; a manual resend restarts that window. An endpoint that does not answer at all (timeout, refused connection) is tried again after a growing pause, from 1 to 15 minutes, and at once after a test event or a resend. Reject a request whose signature timestamp is more than 5 minutes from now, in either direction (too old or in the future).",
     "contact": {
       "name": "Atrapa",
       "url": "https://vualapp.com/atrapapp"
@@ -145,7 +145,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "All platforms in one page. The response uses the list envelope, but `has_more` is always false and `next_cursor` always null; the operation takes no `limit` or `cursor`. The staging-only `mock` platform is not listed."
+        "description": "All platforms in one page. The response uses the list envelope, but `has_more` is always false and `next_cursor` always null; the operation takes no `limit` or `cursor`. The `mock` platform (test environments only) is not listed."
       }
     },
     "/v1/users": {
@@ -1959,6 +1959,7 @@
       "post": {
         "operationId": "onConnectionDisconnected",
         "summary": "connection.disconnected event",
+        "description": "Sent when an active connection goes from logged in to logged out (its credentials or session stopped working; the connection then shows `needs_reconnect`). One event per such change: a connection that logs in again and later out again sends a second one. Your own disable (`POST /v1/connections/{connection_id}/disable`) or delete of a connection never sends it, and nothing is sent while a connection is disabled or being deleted.",
         "tags": [
           "Events"
         ],
@@ -2013,6 +2014,7 @@
       "post": {
         "operationId": "onConnectionSyncCompleted",
         "summary": "connection.sync_completed event",
+        "description": "Sent when a sync of the connection finished successfully; `initial` is true for the connection's first one. Detection runs about once a minute, and two syncs of the same connection that finish within about two minutes of each other are reported once. To see the result of a manual sync without waiting for the event, read `GET /v1/connections/{connection_id}` (`status`, `last_synced_at`).",
         "tags": [
           "Events"
         ],
@@ -2284,7 +2286,7 @@
     "schemas": {
       "ConnectablePlatformId": {
         "type": "string",
-        "description": "A platform an end-user can connect, as listed by `GET /v1/platforms`. The staging-only `mock` value of `PlatformId` is never accepted as input.",
+        "description": "A platform an end-user can connect, as listed by `GET /v1/platforms`. The `mock` value of `PlatformId` (test environments only) is never accepted as input.",
         "enum": [
           "gmail",
           "outlook",
@@ -3096,7 +3098,7 @@
             ]
           },
           "data": {
-            "$ref": "#/components/schemas/EventConnectionData"
+            "$ref": "#/components/schemas/EventConnectionSyncCompletedData"
           }
         }
       },
@@ -3321,6 +3323,22 @@
         "properties": {
           "connection": {
             "$ref": "#/components/schemas/Connection"
+          }
+        }
+      },
+      "EventConnectionSyncCompletedData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connection"
+        ],
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/Connection"
+          },
+          "initial": {
+            "type": "boolean",
+            "description": "True only for the connection's first finished sync (the one that sets `initial_sync_completed`). Present on every event from 2026-12-18; absent on older events."
           }
         }
       },
@@ -3690,9 +3708,12 @@
           },
           "data": {
             "description": "Type-specific payload; the shape follows `type` exactly as in `Event`.",
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/EventConnectionData"
+              },
+              {
+                "$ref": "#/components/schemas/EventConnectionSyncCompletedData"
               },
               {
                 "$ref": "#/components/schemas/EventInvoiceData"
@@ -4208,7 +4229,7 @@
       },
       "PlatformId": {
         "type": "string",
-        "description": "Platform a connection reads invoices from. `mock` exists on staging only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.",
+        "description": "Platform a connection reads invoices from. `mock` exists in test environments only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.",
         "enum": [
           "gmail",
           "outlook",

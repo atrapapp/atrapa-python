@@ -96,8 +96,10 @@ class Generator:
             name = str(schema["$ref"]).split("/")[-1]
             deps.add(name)
             return name
-        if "oneOf" in schema:
-            options = schema["oneOf"]
+        if "oneOf" in schema or "anyOf" in schema:
+            # oneOf and anyOf both become a Union (a TypedDict cannot express "exactly one"; the server sends
+            # one shape per `type` either way).
+            options = schema["oneOf"] if "oneOf" in schema else schema["anyOf"]
             non_null = [o for o in options if o.get("type") != "null"]
             if len(non_null) == 1 and len(options) == 2:
                 return f"Optional[{self.py_type(non_null[0], owner, field, deps)}]"

@@ -253,8 +253,12 @@ def _replies(case: Dict[str, Any], clock: List[float]) -> List[Any]:
         elif r["status"] < 400:
             out.append(httpx.Response(r["status"], headers={"location": r["location"]}))
         else:
-            headers = {"Retry-After": r["retry_after"]} if "retry_after" in r else None
-            out.append(api_error(r["status"], r["type"], r["code"], headers=headers))
+            headers: Dict[str, str] = {}
+            if "retry_after" in r:
+                headers["Retry-After"] = r["retry_after"]
+            if r.get("replayed"):
+                headers["Idempotent-Replayed"] = "true"
+            out.append(api_error(r["status"], r["type"], r["code"], headers=headers or None))
         if "attempt_ms" in r:
             out[-1] = _timed(out[-1], r["attempt_ms"] / 1000, clock)
     return out
@@ -287,6 +291,9 @@ def _check_retry(case: Dict[str, Any], rec: Recorder, error: Optional[BaseExcept
             assert error.status == expect["outcome"]["status"]
         if "code" in expect["outcome"]:
             assert error.code == expect["outcome"]["code"]
+        if expect["outcome"].get("replayed"):
+            assert error.headers is not None
+            assert error.headers.get("idempotent-replayed") == "true"
         for part in expect["outcome"].get("message_includes", []):
             assert part in error.message
     keys = [r.headers.get("idempotency-key") for r in rec.requests]

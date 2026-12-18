@@ -25,3 +25,10 @@ First public release of the official Python SDK for the Atrapa API (API version 
   never followed.
 - Webhook helpers: `verify_event_signature()` and `construct_event()` (typed events, secret rotation, timestamp
   tolerance).
+- `connection.sync_completed` events: `data["initial"]` (`True` only for a connection's first finished sync);
+  the event is now sent for every successfully finished sync, not only the first (two syncs of a connection that
+  finish within about two minutes of each other are reported once). New model `EventConnectionSyncCompletedData`. The README
+  describes when `connection.sync_completed` and `connection.disconnected` are sent.
+- An answer replayed from the idempotency store (`Idempotent-Replayed: true`), such as a stored 504
+  `upstream_timeout`, is never retried: every retry with the same key would get the same answer, so it is raised
+  at once (`err.headers` carries the flag).

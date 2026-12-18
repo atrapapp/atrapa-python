@@ -464,7 +464,8 @@ class BaseClient:
 
     @staticmethod
     def _should_retry(status: int, error: AtrapaError, plan: RequestPlan, has_retry_after: bool) -> bool:
-        return should_retry_response(plan.method, plan.has_key, status, error.code, has_retry_after)
+        replayed = error.headers is not None and is_replayed(error.headers)
+        return should_retry_response(plan.method, plan.has_key, status, error.code, has_retry_after, replayed)
 
     def _retry_delay(
         self, attempt: int, response: httpx.Response, error: AtrapaError, plan: RequestPlan
@@ -580,8 +581,19 @@ class BaseClient:
         return True, {"url": data["url"], "expires_at": expires_at if isinstance(expires_at, str) else None}
 
 
+def is_replayed(headers: httpx.Headers) -> bool:
+    """True for an answer the API replayed from its idempotency store (``Idempotent-Replayed: true``)."""
+    value: str = headers.get("idempotent-replayed") or ""
+    return value.strip().lower() == "true"
+
+
 def should_retry_response(
-    method: str, has_idempotency_key: bool, status: int, code: Optional[str], has_retry_after: bool
+    method: str,
+    has_idempotency_key: bool,
+    status: int,
+    code: Optional[str],
+    has_retry_after: bool,
+    replayed: bool = False,
 ) -> bool:
     """Whether an error response is retried (same rule as the JS SDK, pinned by ``client.json`` ``retries``).
 
@@ -592,7 +604,12 @@ def should_retry_response(
     - any other method (POST) with an Idempotency-Key: also 408, 425, 502, 503, 504, and any 409 or
       5xx except 501 that carries ``Retry-After``. A plain 500 is final for the key and is not retried;
     - a POST without a key: nothing else (it may already have run).
+
+    An answer with ``Idempotent-Replayed: true`` is never retried: it is the stored answer for the key (for example
+    a stored 504 of a request that ran past its time limit), and every retry with the same key would get it again.
     """
+    if replayed:
+        return False
     if status == 429:
         return True
     if status == 409 and code == "request_in_progress":

@@ -837,6 +837,93 @@
       }
     },
     {
+      "name": "post_with_auto_key_504_replayed_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout",
+          "replayed": true
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 504,
+          "code": "upstream_timeout",
+          "replayed": true
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_explicit_key_504_then_replayed_504_stops",
+      "call": "post",
+      "idempotency_key": "key-from-option",
+      "responses": [
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout"
+        },
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout",
+          "replayed": true
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": {
+          "error": "APIError",
+          "status": 504,
+          "code": "upstream_timeout",
+          "replayed": true
+        },
+        "idempotency_key": "key-from-option"
+      }
+    },
+    {
+      "name": "post_with_auto_key_replayed_500_with_retry_after_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error",
+          "retry_after": "1",
+          "replayed": true
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error",
+          "replayed": true
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
       "name": "post_with_auto_key_500_not_retried",
       "call": "post",
       "responses": [
