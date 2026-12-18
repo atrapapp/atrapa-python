@@ -1,0 +1,2254 @@
+{
+  "description": "One example per public /v1 operation of openapi.json, shared by the JS and Python SDK tests. `call` = SDK inputs, `expected_request` = what must go on the wire (path relative to the server URL https://…/atrapapp/api), `response` = the mocked reply (validated against `schema`), `expected_result` = what the SDK returns.",
+  "generator": "scripts/gen-request-vectors.mjs of the Node.js SDK",
+  "api_key": "atr_live_TESTKEY0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "operations": [
+    {
+      "operation_id": "createConnectSession",
+      "method": "POST",
+      "path": "/v1/connect/sessions",
+      "sdk": {
+        "js": "connectSessions.create",
+        "python": "connect_sessions.create"
+      },
+      "call": {
+        "path_params": {},
+        "query": null,
+        "body": {
+          "external_user_id": "customer-42",
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "platforms": [
+            "gmail",
+            "outlook",
+            "imap"
+          ],
+          "destinations": [
+            "google_drive"
+          ],
+          "return_url": "https://app.acme.example/atrapa/return",
+          "history_days": 30
+        },
+        "idempotency_key": "idem-createConnectSession"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/connect/sessions",
+        "query": {},
+        "body": {
+          "external_user_id": "customer-42",
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "platforms": [
+            "gmail",
+            "outlook",
+            "imap"
+          ],
+          "destinations": [
+            "google_drive"
+          ],
+          "return_url": "https://app.acme.example/atrapa/return",
+          "history_days": 30
+        },
+        "headers": {
+          "Idempotency-Key": "idem-createConnectSession"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "x-request-id": "req_createconnectsession",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "cs_00000000000000000000000000007777",
+          "object": "connect_session",
+          "url": "https://vualapp.com/atrapapp/connect/cs_00000000000000000000000000007777",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platforms": [
+            "gmail",
+            "outlook",
+            "imap"
+          ],
+          "destinations": [
+            "google_drive"
+          ],
+          "return_url": "https://app.acme.example/atrapa/return",
+          "history_days": 30,
+          "expires_at": "2026-12-15T11:00:00Z",
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/ConnectSession"
+      },
+      "expected_result": {
+        "id": "cs_00000000000000000000000000007777",
+        "object": "connect_session",
+        "url": "https://vualapp.com/atrapapp/connect/cs_00000000000000000000000000007777",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platforms": [
+          "gmail",
+          "outlook",
+          "imap"
+        ],
+        "destinations": [
+          "google_drive"
+        ],
+        "return_url": "https://app.acme.example/atrapa/return",
+        "history_days": 30,
+        "expires_at": "2026-12-15T11:00:00Z",
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "listPlatforms",
+      "method": "GET",
+      "path": "/v1/platforms",
+      "sdk": {
+        "js": "platforms.list",
+        "python": "platforms.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/platforms",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listplatforms",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "gmail",
+              "object": "platform",
+              "name": "Gmail",
+              "auth": "oauth"
+            },
+            {
+              "id": "outlook",
+              "object": "platform",
+              "name": "Outlook",
+              "auth": "oauth"
+            },
+            {
+              "id": "amazon_business",
+              "object": "platform",
+              "name": "Amazon Business",
+              "auth": "oauth"
+            },
+            {
+              "id": "meta_ads",
+              "object": "platform",
+              "name": "Meta Ads",
+              "auth": "oauth"
+            },
+            {
+              "id": "imap",
+              "object": "platform",
+              "name": "IMAP",
+              "auth": "imap"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/PlatformList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "gmail",
+            "object": "platform",
+            "name": "Gmail",
+            "auth": "oauth"
+          },
+          {
+            "id": "outlook",
+            "object": "platform",
+            "name": "Outlook",
+            "auth": "oauth"
+          },
+          {
+            "id": "amazon_business",
+            "object": "platform",
+            "name": "Amazon Business",
+            "auth": "oauth"
+          },
+          {
+            "id": "meta_ads",
+            "object": "platform",
+            "name": "Meta Ads",
+            "auth": "oauth"
+          },
+          {
+            "id": "imap",
+            "object": "platform",
+            "name": "IMAP",
+            "auth": "imap"
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "listUsers",
+      "method": "GET",
+      "path": "/v1/users",
+      "sdk": {
+        "js": "users.list",
+        "python": "users.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": {
+          "limit": 2,
+          "external_user_id": "customer-42",
+          "status": "active"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/users",
+        "query": {
+          "limit": "2",
+          "external_user_id": "customer-42",
+          "status": "active"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listusers000",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "usr_00000000000000000000000000001111",
+              "object": "user",
+              "external_user_id": "customer-42",
+              "name": "Acme S.L.",
+              "label": "enterprise",
+              "status": "active",
+              "sync_blocked_reason": null,
+              "sync_allowed": true,
+              "created_at": "2026-12-15T10:00:00Z"
+            }
+          ],
+          "has_more": true,
+          "next_cursor": "eyJ0IjoiMjAyNi0xMi0xNVQxMDowMDowMC4xMjM0NTYiLCJpIjoiMSJ9"
+        },
+        "schema": "#/components/schemas/UserList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "usr_00000000000000000000000000001111",
+            "object": "user",
+            "external_user_id": "customer-42",
+            "name": "Acme S.L.",
+            "label": "enterprise",
+            "status": "active",
+            "sync_blocked_reason": null,
+            "sync_allowed": true,
+            "created_at": "2026-12-15T10:00:00Z"
+          }
+        ],
+        "has_more": true,
+        "next_cursor": "eyJ0IjoiMjAyNi0xMi0xNVQxMDowMDowMC4xMjM0NTYiLCJpIjoiMSJ9"
+      }
+    },
+    {
+      "operation_id": "getUser",
+      "method": "GET",
+      "path": "/v1/users/{user_id}",
+      "sdk": {
+        "js": "users.get",
+        "python": "users.get"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/users/usr_00000000000000000000000000001111",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getuser00000",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "usr_00000000000000000000000000001111",
+          "object": "user",
+          "external_user_id": "customer-42",
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "status": "active",
+          "sync_blocked_reason": null,
+          "sync_allowed": true,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/User"
+      },
+      "expected_result": {
+        "id": "usr_00000000000000000000000000001111",
+        "object": "user",
+        "external_user_id": "customer-42",
+        "name": "Acme S.L.",
+        "label": "enterprise",
+        "status": "active",
+        "sync_blocked_reason": null,
+        "sync_allowed": true,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "deleteUser",
+      "method": "DELETE",
+      "path": "/v1/users/{user_id}",
+      "sdk": {
+        "js": "users.delete",
+        "python": "users.delete"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "DELETE",
+        "path": "/v1/users/usr_00000000000000000000000000001111",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_deleteuser00",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "usr_00000000000000000000000000001111",
+          "object": "user",
+          "external_user_id": null,
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "status": "deleted",
+          "sync_blocked_reason": null,
+          "sync_allowed": false,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/User"
+      },
+      "expected_result": {
+        "id": "usr_00000000000000000000000000001111",
+        "object": "user",
+        "external_user_id": null,
+        "name": "Acme S.L.",
+        "label": "enterprise",
+        "status": "deleted",
+        "sync_blocked_reason": null,
+        "sync_allowed": false,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "disableUser",
+      "method": "POST",
+      "path": "/v1/users/{user_id}/disable",
+      "sdk": {
+        "js": "users.disable",
+        "python": "users.disable"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-disableUser"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/users/usr_00000000000000000000000000001111/disable",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-disableUser"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_disableuser0",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "usr_00000000000000000000000000001111",
+          "object": "user",
+          "external_user_id": "customer-42",
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "status": "disabled",
+          "sync_blocked_reason": null,
+          "sync_allowed": false,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/User"
+      },
+      "expected_result": {
+        "id": "usr_00000000000000000000000000001111",
+        "object": "user",
+        "external_user_id": "customer-42",
+        "name": "Acme S.L.",
+        "label": "enterprise",
+        "status": "disabled",
+        "sync_blocked_reason": null,
+        "sync_allowed": false,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "enableUser",
+      "method": "POST",
+      "path": "/v1/users/{user_id}/enable",
+      "sdk": {
+        "js": "users.enable",
+        "python": "users.enable"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-enableUser"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/users/usr_00000000000000000000000000001111/enable",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-enableUser"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_enableuser00",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "usr_00000000000000000000000000001111",
+          "object": "user",
+          "external_user_id": "customer-42",
+          "name": "Acme S.L.",
+          "label": "enterprise",
+          "status": "active",
+          "sync_blocked_reason": null,
+          "sync_allowed": true,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/User"
+      },
+      "expected_result": {
+        "id": "usr_00000000000000000000000000001111",
+        "object": "user",
+        "external_user_id": "customer-42",
+        "name": "Acme S.L.",
+        "label": "enterprise",
+        "status": "active",
+        "sync_blocked_reason": null,
+        "sync_allowed": true,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "listUserDestinations",
+      "method": "GET",
+      "path": "/v1/users/{user_id}/destinations",
+      "sdk": {
+        "js": "users.destinations.list",
+        "python": "users.destinations.list"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": {
+          "limit": 1,
+          "cursor": "eyJ0IjoiMjAyNi0xMi0xNVQxMDowMDowMC4xMjM0NTYiLCJpIjoiMSJ9"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/users/usr_00000000000000000000000000001111/destinations",
+        "query": {
+          "limit": "1",
+          "cursor": "eyJ0IjoiMjAyNi0xMi0xNVQxMDowMDowMC4xMjM0NTYiLCJpIjoiMSJ9"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listuserdestinations",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "dst_00000000000000000000000000004444",
+              "object": "destination",
+              "user_id": "usr_00000000000000000000000000001111",
+              "type": "webhook",
+              "status": "active",
+              "webhook_url": "https://hooks.acme.example/atrapa/files",
+              "emails": null,
+              "folder_id": null,
+              "created_at": "2026-12-15T10:00:00Z"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/DestinationList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "dst_00000000000000000000000000004444",
+            "object": "destination",
+            "user_id": "usr_00000000000000000000000000001111",
+            "type": "webhook",
+            "status": "active",
+            "webhook_url": "https://hooks.acme.example/atrapa/files",
+            "emails": null,
+            "folder_id": null,
+            "created_at": "2026-12-15T10:00:00Z"
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "createUserDestination",
+      "method": "POST",
+      "path": "/v1/users/{user_id}/destinations",
+      "sdk": {
+        "js": "users.destinations.create",
+        "python": "users.destinations.create"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "query": null,
+        "body": {
+          "type": "webhook",
+          "webhook_url": "https://hooks.acme.example/atrapa/files"
+        },
+        "idempotency_key": "idem-createUserDestination"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/users/usr_00000000000000000000000000001111/destinations",
+        "query": {},
+        "body": {
+          "type": "webhook",
+          "webhook_url": "https://hooks.acme.example/atrapa/files"
+        },
+        "headers": {
+          "Idempotency-Key": "idem-createUserDestination"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "x-request-id": "req_createuserdestinatio",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "dst_00000000000000000000000000004444",
+          "object": "destination",
+          "user_id": "usr_00000000000000000000000000001111",
+          "type": "webhook",
+          "status": "active",
+          "webhook_url": "https://hooks.acme.example/atrapa/files",
+          "emails": null,
+          "folder_id": null,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/Destination"
+      },
+      "expected_result": {
+        "id": "dst_00000000000000000000000000004444",
+        "object": "destination",
+        "user_id": "usr_00000000000000000000000000001111",
+        "type": "webhook",
+        "status": "active",
+        "webhook_url": "https://hooks.acme.example/atrapa/files",
+        "emails": null,
+        "folder_id": null,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "deleteUserDestination",
+      "method": "DELETE",
+      "path": "/v1/users/{user_id}/destinations/{destination_id}",
+      "sdk": {
+        "js": "users.destinations.delete",
+        "python": "users.destinations.delete"
+      },
+      "call": {
+        "path_params": {
+          "user_id": "usr_00000000000000000000000000001111",
+          "destination_id": "dst_00000000000000000000000000004444"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "DELETE",
+        "path": "/v1/users/usr_00000000000000000000000000001111/destinations/dst_00000000000000000000000000004444",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_deleteuserdestinatio",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "dst_00000000000000000000000000004444",
+          "object": "destination",
+          "user_id": "usr_00000000000000000000000000001111",
+          "type": "webhook",
+          "status": "deleted",
+          "webhook_url": "https://hooks.acme.example/atrapa/files",
+          "emails": null,
+          "folder_id": null,
+          "created_at": "2026-12-15T10:00:00Z"
+        },
+        "schema": "#/components/schemas/Destination"
+      },
+      "expected_result": {
+        "id": "dst_00000000000000000000000000004444",
+        "object": "destination",
+        "user_id": "usr_00000000000000000000000000001111",
+        "type": "webhook",
+        "status": "deleted",
+        "webhook_url": "https://hooks.acme.example/atrapa/files",
+        "emails": null,
+        "folder_id": null,
+        "created_at": "2026-12-15T10:00:00Z"
+      }
+    },
+    {
+      "operation_id": "listConnections",
+      "method": "GET",
+      "path": "/v1/connections",
+      "sdk": {
+        "js": "connections.list",
+        "python": "connections.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": {
+          "limit": 10,
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "status": "connected"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/connections",
+        "query": {
+          "limit": "10",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "status": "connected"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listconnections",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "conn_00000000000000000000000000002222",
+              "object": "connection",
+              "user_id": "usr_00000000000000000000000000001111",
+              "platform": "gmail",
+              "email": "billing@acme.example",
+              "label": "billing@acme.example",
+              "status": "connected",
+              "sync_blocked_reason": null,
+              "last_synced_at": "2026-12-15T09:58:00Z",
+              "last_checked_at": "2026-12-15T09:59:00Z",
+              "sync_progress": null,
+              "initial_sync_completed": true,
+              "history_days": 30,
+              "created_at": "2026-12-15T10:00:00Z",
+              "disable_pending": false
+            },
+            {
+              "id": "conn_00000000000000000000000000002223",
+              "object": "connection",
+              "user_id": "usr_00000000000000000000000000001111",
+              "platform": "meta_ads",
+              "email": null,
+              "label": "Acme Ads Account",
+              "status": "connected",
+              "sync_blocked_reason": null,
+              "last_synced_at": "2026-12-15T09:58:00Z",
+              "last_checked_at": "2026-12-15T09:59:00Z",
+              "sync_progress": null,
+              "initial_sync_completed": true,
+              "history_days": 30,
+              "created_at": "2026-12-15T10:00:00Z",
+              "disable_pending": false
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/ConnectionList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "conn_00000000000000000000000000002222",
+            "object": "connection",
+            "user_id": "usr_00000000000000000000000000001111",
+            "platform": "gmail",
+            "email": "billing@acme.example",
+            "label": "billing@acme.example",
+            "status": "connected",
+            "sync_blocked_reason": null,
+            "last_synced_at": "2026-12-15T09:58:00Z",
+            "last_checked_at": "2026-12-15T09:59:00Z",
+            "sync_progress": null,
+            "initial_sync_completed": true,
+            "history_days": 30,
+            "created_at": "2026-12-15T10:00:00Z",
+            "disable_pending": false
+          },
+          {
+            "id": "conn_00000000000000000000000000002223",
+            "object": "connection",
+            "user_id": "usr_00000000000000000000000000001111",
+            "platform": "meta_ads",
+            "email": null,
+            "label": "Acme Ads Account",
+            "status": "connected",
+            "sync_blocked_reason": null,
+            "last_synced_at": "2026-12-15T09:58:00Z",
+            "last_checked_at": "2026-12-15T09:59:00Z",
+            "sync_progress": null,
+            "initial_sync_completed": true,
+            "history_days": 30,
+            "created_at": "2026-12-15T10:00:00Z",
+            "disable_pending": false
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "getConnection",
+      "method": "GET",
+      "path": "/v1/connections/{connection_id}",
+      "sdk": {
+        "js": "connections.get",
+        "python": "connections.get"
+      },
+      "call": {
+        "path_params": {
+          "connection_id": "conn_00000000000000000000000000002222"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/connections/conn_00000000000000000000000000002222",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getconnection",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "conn_00000000000000000000000000002222",
+          "object": "connection",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "email": "billing@acme.example",
+          "label": "billing@acme.example",
+          "status": "connected",
+          "sync_blocked_reason": null,
+          "last_synced_at": "2026-12-15T09:58:00Z",
+          "last_checked_at": "2026-12-15T09:59:00Z",
+          "sync_progress": null,
+          "initial_sync_completed": true,
+          "history_days": 30,
+          "created_at": "2026-12-15T10:00:00Z",
+          "disable_pending": false
+        },
+        "schema": "#/components/schemas/Connection"
+      },
+      "expected_result": {
+        "id": "conn_00000000000000000000000000002222",
+        "object": "connection",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platform": "gmail",
+        "email": "billing@acme.example",
+        "label": "billing@acme.example",
+        "status": "connected",
+        "sync_blocked_reason": null,
+        "last_synced_at": "2026-12-15T09:58:00Z",
+        "last_checked_at": "2026-12-15T09:59:00Z",
+        "sync_progress": null,
+        "initial_sync_completed": true,
+        "history_days": 30,
+        "created_at": "2026-12-15T10:00:00Z",
+        "disable_pending": false
+      }
+    },
+    {
+      "operation_id": "deleteConnection",
+      "method": "DELETE",
+      "path": "/v1/connections/{connection_id}",
+      "sdk": {
+        "js": "connections.delete",
+        "python": "connections.delete"
+      },
+      "call": {
+        "path_params": {
+          "connection_id": "conn_00000000000000000000000000002222"
+        },
+        "query": {
+          "purge": true
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "DELETE",
+        "path": "/v1/connections/conn_00000000000000000000000000002222",
+        "query": {
+          "purge": "true"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_deleteconnection",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "conn_00000000000000000000000000002222",
+          "object": "connection",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "email": "billing@acme.example",
+          "label": "billing@acme.example",
+          "status": "deleted",
+          "sync_blocked_reason": null,
+          "last_synced_at": "2026-12-15T09:58:00Z",
+          "last_checked_at": "2026-12-15T09:59:00Z",
+          "sync_progress": null,
+          "initial_sync_completed": true,
+          "history_days": 30,
+          "created_at": "2026-12-15T10:00:00Z",
+          "disable_pending": false
+        },
+        "schema": "#/components/schemas/Connection"
+      },
+      "expected_result": {
+        "id": "conn_00000000000000000000000000002222",
+        "object": "connection",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platform": "gmail",
+        "email": "billing@acme.example",
+        "label": "billing@acme.example",
+        "status": "deleted",
+        "sync_blocked_reason": null,
+        "last_synced_at": "2026-12-15T09:58:00Z",
+        "last_checked_at": "2026-12-15T09:59:00Z",
+        "sync_progress": null,
+        "initial_sync_completed": true,
+        "history_days": 30,
+        "created_at": "2026-12-15T10:00:00Z",
+        "disable_pending": false
+      }
+    },
+    {
+      "operation_id": "syncConnection",
+      "method": "POST",
+      "path": "/v1/connections/{connection_id}/sync",
+      "sdk": {
+        "js": "connections.sync",
+        "python": "connections.sync"
+      },
+      "call": {
+        "path_params": {
+          "connection_id": "conn_00000000000000000000000000002222"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-syncConnection"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/connections/conn_00000000000000000000000000002222/sync",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-syncConnection"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "x-request-id": "req_syncconnection",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "conn_00000000000000000000000000002222",
+          "object": "connection",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "email": "billing@acme.example",
+          "label": "billing@acme.example",
+          "status": "syncing",
+          "sync_blocked_reason": null,
+          "last_synced_at": "2026-12-15T09:58:00Z",
+          "last_checked_at": "2026-12-15T09:59:00Z",
+          "sync_progress": 0,
+          "initial_sync_completed": true,
+          "history_days": 30,
+          "created_at": "2026-12-15T10:00:00Z",
+          "disable_pending": false
+        },
+        "schema": "#/components/schemas/Connection"
+      },
+      "expected_result": {
+        "id": "conn_00000000000000000000000000002222",
+        "object": "connection",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platform": "gmail",
+        "email": "billing@acme.example",
+        "label": "billing@acme.example",
+        "status": "syncing",
+        "sync_blocked_reason": null,
+        "last_synced_at": "2026-12-15T09:58:00Z",
+        "last_checked_at": "2026-12-15T09:59:00Z",
+        "sync_progress": 0,
+        "initial_sync_completed": true,
+        "history_days": 30,
+        "created_at": "2026-12-15T10:00:00Z",
+        "disable_pending": false
+      }
+    },
+    {
+      "operation_id": "disableConnection",
+      "method": "POST",
+      "path": "/v1/connections/{connection_id}/disable",
+      "sdk": {
+        "js": "connections.disable",
+        "python": "connections.disable"
+      },
+      "call": {
+        "path_params": {
+          "connection_id": "conn_00000000000000000000000000002222"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-disableConnection"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/connections/conn_00000000000000000000000000002222/disable",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-disableConnection"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_disableconnection",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "conn_00000000000000000000000000002222",
+          "object": "connection",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "email": "billing@acme.example",
+          "label": "billing@acme.example",
+          "status": "disabled",
+          "sync_blocked_reason": null,
+          "last_synced_at": "2026-12-15T09:58:00Z",
+          "last_checked_at": "2026-12-15T09:59:00Z",
+          "sync_progress": null,
+          "initial_sync_completed": true,
+          "history_days": 30,
+          "created_at": "2026-12-15T10:00:00Z",
+          "disable_pending": false
+        },
+        "schema": "#/components/schemas/Connection"
+      },
+      "expected_result": {
+        "id": "conn_00000000000000000000000000002222",
+        "object": "connection",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platform": "gmail",
+        "email": "billing@acme.example",
+        "label": "billing@acme.example",
+        "status": "disabled",
+        "sync_blocked_reason": null,
+        "last_synced_at": "2026-12-15T09:58:00Z",
+        "last_checked_at": "2026-12-15T09:59:00Z",
+        "sync_progress": null,
+        "initial_sync_completed": true,
+        "history_days": 30,
+        "created_at": "2026-12-15T10:00:00Z",
+        "disable_pending": false
+      }
+    },
+    {
+      "operation_id": "enableConnection",
+      "method": "POST",
+      "path": "/v1/connections/{connection_id}/enable",
+      "sdk": {
+        "js": "connections.enable",
+        "python": "connections.enable"
+      },
+      "call": {
+        "path_params": {
+          "connection_id": "conn_00000000000000000000000000002222"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-enableConnection"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/connections/conn_00000000000000000000000000002222/enable",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-enableConnection"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_enableconnection",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "conn_00000000000000000000000000002222",
+          "object": "connection",
+          "user_id": "usr_00000000000000000000000000001111",
+          "platform": "gmail",
+          "email": "billing@acme.example",
+          "label": "billing@acme.example",
+          "status": "connected",
+          "sync_blocked_reason": null,
+          "last_synced_at": "2026-12-15T09:58:00Z",
+          "last_checked_at": "2026-12-15T09:59:00Z",
+          "sync_progress": null,
+          "initial_sync_completed": true,
+          "history_days": 30,
+          "created_at": "2026-12-15T10:00:00Z",
+          "disable_pending": false
+        },
+        "schema": "#/components/schemas/Connection"
+      },
+      "expected_result": {
+        "id": "conn_00000000000000000000000000002222",
+        "object": "connection",
+        "user_id": "usr_00000000000000000000000000001111",
+        "platform": "gmail",
+        "email": "billing@acme.example",
+        "label": "billing@acme.example",
+        "status": "connected",
+        "sync_blocked_reason": null,
+        "last_synced_at": "2026-12-15T09:58:00Z",
+        "last_checked_at": "2026-12-15T09:59:00Z",
+        "sync_progress": null,
+        "initial_sync_completed": true,
+        "history_days": 30,
+        "created_at": "2026-12-15T10:00:00Z",
+        "disable_pending": false
+      }
+    },
+    {
+      "operation_id": "listInvoices",
+      "method": "GET",
+      "path": "/v1/invoices",
+      "sdk": {
+        "js": "invoices.list",
+        "python": "invoices.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": {
+          "limit": 5,
+          "user_id": "self",
+          "connection_id": "conn_00000000000000000000000000002222",
+          "created_after": "2026-12-01T00:00:00Z",
+          "created_before": "2027-01-01T00:00:00Z",
+          "details_status": "ready"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/invoices",
+        "query": {
+          "limit": "5",
+          "user_id": "self",
+          "connection_id": "conn_00000000000000000000000000002222",
+          "created_after": "2026-12-01T00:00:00Z",
+          "created_before": "2027-01-01T00:00:00Z",
+          "details_status": "ready"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listinvoices",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "inv_00000000000000000000000000003333",
+              "object": "invoice",
+              "user_id": null,
+              "connection_id": "conn_00000000000000000000000000002222",
+              "platform": "gmail",
+              "file_name": "invoice-2026-0042.pdf",
+              "document_date": "2026-12-01",
+              "amount": 121,
+              "currency_symbol": "€",
+              "invoice_number": "2026-0042",
+              "email": {
+                "from": "billing@vendor.example",
+                "to": "billing@acme.example"
+              },
+              "created_at": "2026-12-15T10:00:00Z",
+              "details_status": "ready",
+              "details": {
+                "document_type": "invoice",
+                "document_number": "2026-0042",
+                "issue_date": "2026-12-01",
+                "due_date": "2026-12-31",
+                "currency": "EUR",
+                "vendor": {
+                  "name": "Vendor S.A.",
+                  "tax_id": "ESA00000000",
+                  "address": "Calle Mayor 1",
+                  "city": "Madrid",
+                  "postal_code": "28013",
+                  "region": "Madrid",
+                  "country": "España",
+                  "email": "billing@vendor.example",
+                  "phone": null,
+                  "iban": null
+                },
+                "customer": {
+                  "name": "Acme S.L.",
+                  "tax_id": "ESB00000000"
+                },
+                "line_items": [
+                  {
+                    "description": "Subscription December",
+                    "quantity": 1,
+                    "unit_price": 100,
+                    "subtotal": 100,
+                    "tax_rate": 21,
+                    "tax_amount": 21
+                  }
+                ],
+                "subtotal": 100,
+                "tax_amount": 21,
+                "retention_amount": 15,
+                "retention_rate": 15,
+                "total": 106
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/InvoiceList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "inv_00000000000000000000000000003333",
+            "object": "invoice",
+            "user_id": null,
+            "connection_id": "conn_00000000000000000000000000002222",
+            "platform": "gmail",
+            "file_name": "invoice-2026-0042.pdf",
+            "document_date": "2026-12-01",
+            "amount": 121,
+            "currency_symbol": "€",
+            "invoice_number": "2026-0042",
+            "email": {
+              "from": "billing@vendor.example",
+              "to": "billing@acme.example"
+            },
+            "created_at": "2026-12-15T10:00:00Z",
+            "details_status": "ready",
+            "details": {
+              "document_type": "invoice",
+              "document_number": "2026-0042",
+              "issue_date": "2026-12-01",
+              "due_date": "2026-12-31",
+              "currency": "EUR",
+              "vendor": {
+                "name": "Vendor S.A.",
+                "tax_id": "ESA00000000",
+                "address": "Calle Mayor 1",
+                "city": "Madrid",
+                "postal_code": "28013",
+                "region": "Madrid",
+                "country": "España",
+                "email": "billing@vendor.example",
+                "phone": null,
+                "iban": null
+              },
+              "customer": {
+                "name": "Acme S.L.",
+                "tax_id": "ESB00000000"
+              },
+              "line_items": [
+                {
+                  "description": "Subscription December",
+                  "quantity": 1,
+                  "unit_price": 100,
+                  "subtotal": 100,
+                  "tax_rate": 21,
+                  "tax_amount": 21
+                }
+              ],
+              "subtotal": 100,
+              "tax_amount": 21,
+              "retention_amount": 15,
+              "retention_rate": 15,
+              "total": 106
+            }
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "getInvoice",
+      "method": "GET",
+      "path": "/v1/invoices/{invoice_id}",
+      "sdk": {
+        "js": "invoices.get",
+        "python": "invoices.get"
+      },
+      "call": {
+        "path_params": {
+          "invoice_id": "inv_00000000000000000000000000003333"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/invoices/inv_00000000000000000000000000003333",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getinvoice00",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "inv_00000000000000000000000000003333",
+          "object": "invoice",
+          "user_id": "usr_00000000000000000000000000001111",
+          "connection_id": "conn_00000000000000000000000000002222",
+          "platform": "gmail",
+          "file_name": "invoice-2026-0042.pdf",
+          "document_date": "2026-12-01",
+          "amount": 121,
+          "currency_symbol": "€",
+          "invoice_number": "2026-0042",
+          "email": {
+            "from": "billing@vendor.example",
+            "to": "billing@acme.example"
+          },
+          "created_at": "2026-12-15T10:00:00Z",
+          "details_status": "ready",
+          "details": {
+            "document_type": "invoice",
+            "document_number": "2026-0042",
+            "issue_date": "2026-12-01",
+            "due_date": "2026-12-31",
+            "currency": "EUR",
+            "vendor": {
+              "name": "Vendor S.A.",
+              "tax_id": "ESA00000000",
+              "address": "Calle Mayor 1",
+              "city": "Madrid",
+              "postal_code": "28013",
+              "region": "Madrid",
+              "country": "España",
+              "email": "billing@vendor.example",
+              "phone": null,
+              "iban": null
+            },
+            "customer": {
+              "name": "Acme S.L.",
+              "tax_id": "ESB00000000"
+            },
+            "line_items": [
+              {
+                "description": "Subscription December",
+                "quantity": 1,
+                "unit_price": 100,
+                "subtotal": 100,
+                "tax_rate": 21,
+                "tax_amount": 21
+              }
+            ],
+            "subtotal": 100,
+            "tax_amount": 21,
+            "retention_amount": 15,
+            "retention_rate": 15,
+            "total": 106
+          }
+        },
+        "schema": "#/components/schemas/Invoice"
+      },
+      "expected_result": {
+        "id": "inv_00000000000000000000000000003333",
+        "object": "invoice",
+        "user_id": "usr_00000000000000000000000000001111",
+        "connection_id": "conn_00000000000000000000000000002222",
+        "platform": "gmail",
+        "file_name": "invoice-2026-0042.pdf",
+        "document_date": "2026-12-01",
+        "amount": 121,
+        "currency_symbol": "€",
+        "invoice_number": "2026-0042",
+        "email": {
+          "from": "billing@vendor.example",
+          "to": "billing@acme.example"
+        },
+        "created_at": "2026-12-15T10:00:00Z",
+        "details_status": "ready",
+        "details": {
+          "document_type": "invoice",
+          "document_number": "2026-0042",
+          "issue_date": "2026-12-01",
+          "due_date": "2026-12-31",
+          "currency": "EUR",
+          "vendor": {
+            "name": "Vendor S.A.",
+            "tax_id": "ESA00000000",
+            "address": "Calle Mayor 1",
+            "city": "Madrid",
+            "postal_code": "28013",
+            "region": "Madrid",
+            "country": "España",
+            "email": "billing@vendor.example",
+            "phone": null,
+            "iban": null
+          },
+          "customer": {
+            "name": "Acme S.L.",
+            "tax_id": "ESB00000000"
+          },
+          "line_items": [
+            {
+              "description": "Subscription December",
+              "quantity": 1,
+              "unit_price": 100,
+              "subtotal": 100,
+              "tax_rate": 21,
+              "tax_amount": 21
+            }
+          ],
+          "subtotal": 100,
+          "tax_amount": 21,
+          "retention_amount": 15,
+          "retention_rate": 15,
+          "total": 106
+        }
+      }
+    },
+    {
+      "operation_id": "getInvoiceFile",
+      "method": "GET",
+      "path": "/v1/invoices/{invoice_id}/file",
+      "sdk": {
+        "js": "invoices.file",
+        "python": "invoices.file"
+      },
+      "call": {
+        "path_params": {
+          "invoice_id": "inv_00000000000000000000000000003333"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/invoices/inv_00000000000000000000000000003333/file",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getinvoicefile",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "url": "https://storage.example/object/sign/invoices/inv_00000000000000000000000000003333.pdf?token=signed-test-token",
+          "expires_at": "2026-12-15T11:00:00Z"
+        },
+        "schema": "#/components/schemas/InvoiceFileLink"
+      },
+      "expected_result": {
+        "url": "https://storage.example/object/sign/invoices/inv_00000000000000000000000000003333.pdf?token=signed-test-token",
+        "expires_at": "2026-12-15T11:00:00Z"
+      }
+    },
+    {
+      "operation_id": "listEventSubscriptions",
+      "method": "GET",
+      "path": "/v1/event-subscriptions",
+      "sdk": {
+        "js": "eventSubscriptions.list",
+        "python": "event_subscriptions.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": {},
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/event-subscriptions",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listeventsubscriptio",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "esub_00000000000000000000000000005555",
+              "object": "event_subscription",
+              "url": "https://api.acme.example/atrapa/events",
+              "description": "Production backend",
+              "event_types": [
+                "invoice.extracted",
+                "invoice.details_ready"
+              ],
+              "enabled": true,
+              "secret_hint": "x9Qa",
+              "created_at": "2026-12-15T10:00:00Z"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/EventSubscriptionList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "esub_00000000000000000000000000005555",
+            "object": "event_subscription",
+            "url": "https://api.acme.example/atrapa/events",
+            "description": "Production backend",
+            "event_types": [
+              "invoice.extracted",
+              "invoice.details_ready"
+            ],
+            "enabled": true,
+            "secret_hint": "x9Qa",
+            "created_at": "2026-12-15T10:00:00Z"
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "createEventSubscription",
+      "method": "POST",
+      "path": "/v1/event-subscriptions",
+      "sdk": {
+        "js": "eventSubscriptions.create",
+        "python": "event_subscriptions.create"
+      },
+      "call": {
+        "path_params": {},
+        "query": null,
+        "body": {
+          "url": "https://api.acme.example/atrapa/events",
+          "event_types": [
+            "invoice.extracted",
+            "invoice.details_ready"
+          ],
+          "description": "Production backend"
+        },
+        "idempotency_key": "idem-createEventSubscription"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/event-subscriptions",
+        "query": {},
+        "body": {
+          "url": "https://api.acme.example/atrapa/events",
+          "event_types": [
+            "invoice.extracted",
+            "invoice.details_ready"
+          ],
+          "description": "Production backend"
+        },
+        "headers": {
+          "Idempotency-Key": "idem-createEventSubscription"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "x-request-id": "req_createeventsubscript",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "esub_00000000000000000000000000005555",
+          "object": "event_subscription",
+          "url": "https://api.acme.example/atrapa/events",
+          "description": "Production backend",
+          "event_types": [
+            "invoice.extracted",
+            "invoice.details_ready"
+          ],
+          "enabled": true,
+          "secret_hint": "x9Qa",
+          "created_at": "2026-12-15T10:00:00Z",
+          "secret": "atrsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx9Qa"
+        },
+        "schema": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/EventSubscriptionWithSecret"
+            },
+            {
+              "$ref": "#/components/schemas/EventSubscription"
+            }
+          ]
+        }
+      },
+      "expected_result": {
+        "id": "esub_00000000000000000000000000005555",
+        "object": "event_subscription",
+        "url": "https://api.acme.example/atrapa/events",
+        "description": "Production backend",
+        "event_types": [
+          "invoice.extracted",
+          "invoice.details_ready"
+        ],
+        "enabled": true,
+        "secret_hint": "x9Qa",
+        "created_at": "2026-12-15T10:00:00Z",
+        "secret": "atrsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx9Qa"
+      }
+    },
+    {
+      "operation_id": "deleteEventSubscription",
+      "method": "DELETE",
+      "path": "/v1/event-subscriptions/{subscription_id}",
+      "sdk": {
+        "js": "eventSubscriptions.delete",
+        "python": "event_subscriptions.delete"
+      },
+      "call": {
+        "path_params": {
+          "subscription_id": "esub_00000000000000000000000000005555"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "DELETE",
+        "path": "/v1/event-subscriptions/esub_00000000000000000000000000005555",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_deleteeventsubscript",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "esub_00000000000000000000000000005555",
+          "object": "event_subscription",
+          "url": "https://api.acme.example/atrapa/events",
+          "description": "Production backend",
+          "event_types": [
+            "invoice.extracted",
+            "invoice.details_ready"
+          ],
+          "enabled": false,
+          "secret_hint": "x9Qa",
+          "created_at": "2026-12-15T10:00:00Z",
+          "deleted": true
+        },
+        "schema": "#/components/schemas/EventSubscription"
+      },
+      "expected_result": {
+        "id": "esub_00000000000000000000000000005555",
+        "object": "event_subscription",
+        "url": "https://api.acme.example/atrapa/events",
+        "description": "Production backend",
+        "event_types": [
+          "invoice.extracted",
+          "invoice.details_ready"
+        ],
+        "enabled": false,
+        "secret_hint": "x9Qa",
+        "created_at": "2026-12-15T10:00:00Z",
+        "deleted": true
+      }
+    },
+    {
+      "operation_id": "testEventSubscription",
+      "method": "POST",
+      "path": "/v1/event-subscriptions/{subscription_id}/test",
+      "sdk": {
+        "js": "eventSubscriptions.test",
+        "python": "event_subscriptions.test"
+      },
+      "call": {
+        "path_params": {
+          "subscription_id": "esub_00000000000000000000000000005555"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-testEventSubscription"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/event-subscriptions/esub_00000000000000000000000000005555/test",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-testEventSubscription"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "x-request-id": "req_testeventsubscriptio",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "evt_00000000000000000000000000006666",
+          "object": "event",
+          "type": "event.test",
+          "api_version": "2026-12-15",
+          "created_at": "2026-12-15T10:00:00Z",
+          "user_id": null,
+          "data": {
+            "message": "This is a test event from Atrapa."
+          }
+        },
+        "schema": "#/components/schemas/Event"
+      },
+      "expected_result": {
+        "id": "evt_00000000000000000000000000006666",
+        "object": "event",
+        "type": "event.test",
+        "api_version": "2026-12-15",
+        "created_at": "2026-12-15T10:00:00Z",
+        "user_id": null,
+        "data": {
+          "message": "This is a test event from Atrapa."
+        }
+      }
+    },
+    {
+      "operation_id": "listEvents",
+      "method": "GET",
+      "path": "/v1/events",
+      "sdk": {
+        "js": "events.list",
+        "python": "events.list"
+      },
+      "call": {
+        "path_params": {},
+        "query": {
+          "limit": 3,
+          "type": "invoice.extracted",
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/events",
+        "query": {
+          "limit": "3",
+          "type": "invoice.extracted",
+          "user_id": "usr_00000000000000000000000000001111"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_listevents00",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "list",
+          "data": [
+            {
+              "id": "evt_00000000000000000000000000006666",
+              "object": "event",
+              "type": "invoice.extracted",
+              "api_version": "2026-12-15",
+              "created_at": "2026-12-15T10:00:00Z",
+              "user_id": "usr_00000000000000000000000000001111",
+              "data": {
+                "invoice": {
+                  "id": "inv_00000000000000000000000000003333",
+                  "object": "invoice",
+                  "user_id": "usr_00000000000000000000000000001111",
+                  "connection_id": "conn_00000000000000000000000000002222",
+                  "platform": "gmail",
+                  "file_name": "invoice-2026-0042.pdf",
+                  "document_date": "2026-12-01",
+                  "amount": 121,
+                  "currency_symbol": "€",
+                  "invoice_number": "2026-0042",
+                  "email": {
+                    "from": "billing@vendor.example",
+                    "to": "billing@acme.example"
+                  },
+                  "created_at": "2026-12-15T10:00:00Z",
+                  "details_status": "pending",
+                  "details": null
+                }
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        },
+        "schema": "#/components/schemas/EventList"
+      },
+      "expected_result": {
+        "object": "list",
+        "data": [
+          {
+            "id": "evt_00000000000000000000000000006666",
+            "object": "event",
+            "type": "invoice.extracted",
+            "api_version": "2026-12-15",
+            "created_at": "2026-12-15T10:00:00Z",
+            "user_id": "usr_00000000000000000000000000001111",
+            "data": {
+              "invoice": {
+                "id": "inv_00000000000000000000000000003333",
+                "object": "invoice",
+                "user_id": "usr_00000000000000000000000000001111",
+                "connection_id": "conn_00000000000000000000000000002222",
+                "platform": "gmail",
+                "file_name": "invoice-2026-0042.pdf",
+                "document_date": "2026-12-01",
+                "amount": 121,
+                "currency_symbol": "€",
+                "invoice_number": "2026-0042",
+                "email": {
+                  "from": "billing@vendor.example",
+                  "to": "billing@acme.example"
+                },
+                "created_at": "2026-12-15T10:00:00Z",
+                "details_status": "pending",
+                "details": null
+              }
+            }
+          }
+        ],
+        "has_more": false,
+        "next_cursor": null
+      }
+    },
+    {
+      "operation_id": "getEvent",
+      "method": "GET",
+      "path": "/v1/events/{event_id}",
+      "sdk": {
+        "js": "events.get",
+        "python": "events.get"
+      },
+      "call": {
+        "path_params": {
+          "event_id": "evt_00000000000000000000000000006666"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/events/evt_00000000000000000000000000006666",
+        "query": {},
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getevent0000",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "evt_00000000000000000000000000006666",
+          "object": "event",
+          "type": "invoice.extracted",
+          "api_version": "2026-12-15",
+          "created_at": "2026-12-15T10:00:00Z",
+          "user_id": "usr_00000000000000000000000000001111",
+          "data": {
+            "invoice": {
+              "id": "inv_00000000000000000000000000003333",
+              "object": "invoice",
+              "user_id": "usr_00000000000000000000000000001111",
+              "connection_id": "conn_00000000000000000000000000002222",
+              "platform": "gmail",
+              "file_name": "invoice-2026-0042.pdf",
+              "document_date": "2026-12-01",
+              "amount": 121,
+              "currency_symbol": "€",
+              "invoice_number": "2026-0042",
+              "email": {
+                "from": "billing@vendor.example",
+                "to": "billing@acme.example"
+              },
+              "created_at": "2026-12-15T10:00:00Z",
+              "details_status": "pending",
+              "details": null
+            }
+          },
+          "deliveries": [
+            {
+              "id": "dlv_00000000000000000000000000008888",
+              "subscription_id": "esub_00000000000000000000000000005555",
+              "status": "succeeded",
+              "attempts": 1,
+              "next_attempt_at": null,
+              "last_attempt_at": "2026-12-15T10:00:01Z",
+              "last_status_code": 200,
+              "last_error": null
+            }
+          ]
+        },
+        "schema": "#/components/schemas/EventWithDeliveries"
+      },
+      "expected_result": {
+        "id": "evt_00000000000000000000000000006666",
+        "object": "event",
+        "type": "invoice.extracted",
+        "api_version": "2026-12-15",
+        "created_at": "2026-12-15T10:00:00Z",
+        "user_id": "usr_00000000000000000000000000001111",
+        "data": {
+          "invoice": {
+            "id": "inv_00000000000000000000000000003333",
+            "object": "invoice",
+            "user_id": "usr_00000000000000000000000000001111",
+            "connection_id": "conn_00000000000000000000000000002222",
+            "platform": "gmail",
+            "file_name": "invoice-2026-0042.pdf",
+            "document_date": "2026-12-01",
+            "amount": 121,
+            "currency_symbol": "€",
+            "invoice_number": "2026-0042",
+            "email": {
+              "from": "billing@vendor.example",
+              "to": "billing@acme.example"
+            },
+            "created_at": "2026-12-15T10:00:00Z",
+            "details_status": "pending",
+            "details": null
+          }
+        },
+        "deliveries": [
+          {
+            "id": "dlv_00000000000000000000000000008888",
+            "subscription_id": "esub_00000000000000000000000000005555",
+            "status": "succeeded",
+            "attempts": 1,
+            "next_attempt_at": null,
+            "last_attempt_at": "2026-12-15T10:00:01Z",
+            "last_status_code": 200,
+            "last_error": null
+          }
+        ]
+      }
+    },
+    {
+      "operation_id": "resendEvent",
+      "method": "POST",
+      "path": "/v1/events/{event_id}/resend",
+      "sdk": {
+        "js": "events.resend",
+        "python": "events.resend"
+      },
+      "call": {
+        "path_params": {
+          "event_id": "evt_00000000000000000000000000006666"
+        },
+        "query": null,
+        "body": null,
+        "idempotency_key": "idem-resendEvent"
+      },
+      "expected_request": {
+        "method": "POST",
+        "path": "/v1/events/evt_00000000000000000000000000006666/resend",
+        "query": {},
+        "body": null,
+        "headers": {
+          "Idempotency-Key": "idem-resendEvent"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "x-request-id": "req_resendevent0",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "evt_00000000000000000000000000006666",
+          "object": "event",
+          "type": "invoice.extracted",
+          "api_version": "2026-12-15",
+          "created_at": "2026-12-15T10:00:00Z",
+          "user_id": "usr_00000000000000000000000000001111",
+          "data": {
+            "invoice": {
+              "id": "inv_00000000000000000000000000003333",
+              "object": "invoice",
+              "user_id": "usr_00000000000000000000000000001111",
+              "connection_id": "conn_00000000000000000000000000002222",
+              "platform": "gmail",
+              "file_name": "invoice-2026-0042.pdf",
+              "document_date": "2026-12-01",
+              "amount": 121,
+              "currency_symbol": "€",
+              "invoice_number": "2026-0042",
+              "email": {
+                "from": "billing@vendor.example",
+                "to": "billing@acme.example"
+              },
+              "created_at": "2026-12-15T10:00:00Z",
+              "details_status": "pending",
+              "details": null
+            }
+          },
+          "deliveries": [
+            {
+              "id": "dlv_00000000000000000000000000008888",
+              "subscription_id": "esub_00000000000000000000000000005555",
+              "status": "pending",
+              "attempts": 1,
+              "next_attempt_at": "2026-12-15T10:05:00Z",
+              "last_attempt_at": "2026-12-15T10:00:01Z",
+              "last_status_code": 200,
+              "last_error": null
+            }
+          ]
+        },
+        "schema": "#/components/schemas/EventWithDeliveries"
+      },
+      "expected_result": {
+        "id": "evt_00000000000000000000000000006666",
+        "object": "event",
+        "type": "invoice.extracted",
+        "api_version": "2026-12-15",
+        "created_at": "2026-12-15T10:00:00Z",
+        "user_id": "usr_00000000000000000000000000001111",
+        "data": {
+          "invoice": {
+            "id": "inv_00000000000000000000000000003333",
+            "object": "invoice",
+            "user_id": "usr_00000000000000000000000000001111",
+            "connection_id": "conn_00000000000000000000000000002222",
+            "platform": "gmail",
+            "file_name": "invoice-2026-0042.pdf",
+            "document_date": "2026-12-01",
+            "amount": 121,
+            "currency_symbol": "€",
+            "invoice_number": "2026-0042",
+            "email": {
+              "from": "billing@vendor.example",
+              "to": "billing@acme.example"
+            },
+            "created_at": "2026-12-15T10:00:00Z",
+            "details_status": "pending",
+            "details": null
+          }
+        },
+        "deliveries": [
+          {
+            "id": "dlv_00000000000000000000000000008888",
+            "subscription_id": "esub_00000000000000000000000000005555",
+            "status": "pending",
+            "attempts": 1,
+            "next_attempt_at": "2026-12-15T10:05:00Z",
+            "last_attempt_at": "2026-12-15T10:00:01Z",
+            "last_status_code": 200,
+            "last_error": null
+          }
+        ]
+      }
+    },
+    {
+      "operation_id": "getUsage",
+      "method": "GET",
+      "path": "/v1/usage",
+      "sdk": {
+        "js": "usage.get",
+        "python": "usage.get"
+      },
+      "call": {
+        "path_params": {},
+        "query": {
+          "month": "2026-12"
+        },
+        "body": null,
+        "idempotency_key": null
+      },
+      "expected_request": {
+        "method": "GET",
+        "path": "/v1/usage",
+        "query": {
+          "month": "2026-12"
+        },
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "req_getusage0000",
+          "RateLimit-Limit": "600",
+          "RateLimit-Remaining": "599",
+          "RateLimit-Reset": "42",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "object": "usage",
+          "month": "2026-12",
+          "invoices": 142,
+          "free_allowance": 100,
+          "billable_invoices": 42,
+          "ocr_scans": 140,
+          "syncs": 380,
+          "sync_blocked_reason": null
+        },
+        "schema": "#/components/schemas/Usage"
+      },
+      "expected_result": {
+        "object": "usage",
+        "month": "2026-12",
+        "invoices": 142,
+        "free_allowance": 100,
+        "billable_invoices": 42,
+        "ocr_scans": 140,
+        "syncs": 380,
+        "sync_blocked_reason": null
+      }
+    }
+  ]
+}

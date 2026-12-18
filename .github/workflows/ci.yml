@@ -1,0 +1,54 @@
+# Lint, type-check, test and build the package on each push to main and on each pull request (a pull request's
+# branch is not also run on push). No secrets, no publishing, read-only token. The tests never touch the network
+# (only the installs do).
+#
+# Actions are pinned by full commit SHA (the tag is in the comment); Dependabot (.github/dependabot.yml) proposes
+# their updates, and those of the dependencies, every week.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The supported floor (requires-python >= 3.9), a middle version and the newest. mypy runs on the
+        # floor (it targets 3.9); lint, format and the build run once, on 3.12.
+        python: ['3.9', '3.12', '3.14']
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - run: uv run pytest
+      - name: mypy (3.9 only)
+        if: matrix.python == '3.9'
+        run: uv run mypy
+      - name: Lint, format and build (3.12 only)
+        if: matrix.python == '3.12'
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv build

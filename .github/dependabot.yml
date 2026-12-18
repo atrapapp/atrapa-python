@@ -1,0 +1,19 @@
+# Weekly update proposals (pull requests) for the Python dependencies (uv.lock) and the pinned GitHub Actions, one
+# grouped pull request per ecosystem. CI runs on each of them; nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-dependencies:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']

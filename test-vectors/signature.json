@@ -1,0 +1,745 @@
+{
+  "description": "Atrapa-Signature vectors generated with the Atrapa API's own signing code (signEventPayload / verifyEventSignature). Each case: verify(secret, payload, header, now, tolerance) must equal `expected`. `payload_base64` is the UTF-8 bytes of `payload`.",
+  "generator": "generate-signature-vectors.ts (runs next to the API source; not part of the SDK repository)",
+  "scheme": "t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>",
+  "cases": [
+    {
+      "name": "valid",
+      "description": "Signed by the API, verified at the same second.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "valid_within_tolerance",
+      "description": "Timestamp 299 s old.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765793099,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "valid_at_tolerance_edge",
+      "description": "Timestamp exactly 300 s old (inclusive).",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765793100,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "wrong_secret",
+      "description": "Verified with another secret.",
+      "secret": "atrsec_test_vector_other_secret_not_real_00000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "tampered_body",
+      "description": "One byte appended to the body.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}} ",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0g",
+      "expected": false
+    },
+    {
+      "name": "tampered_body_value",
+      "description": "A value inside the body changed.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.tesT\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc1QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "stale_timestamp",
+      "description": "Timestamp 301 s old (replay).",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765793101,
+      "failure": "stale",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "future_timestamp",
+      "description": "Timestamp 301 s in the future (clock skew beyond tolerance).",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792499,
+      "failure": "stale",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "custom_tolerance",
+      "description": "Timestamp 1000 s old with tolerance 2000.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765793800,
+      "tolerance": 2000,
+      "failure": null,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "tampered_timestamp",
+      "description": "Signature of t, header claims t+1.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792801,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_empty",
+      "description": "Empty header.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "",
+      "now": 1765792800,
+      "failure": "no_header",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_garbage",
+      "description": "Not a signature header.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "garbage",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_no_signature",
+      "description": "Timestamp only.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_no_timestamp",
+      "description": "Signature only.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_bad_timestamp",
+      "description": "Non-numeric timestamp.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=abc,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_short_signature",
+      "description": "v1 is not 64 hex characters.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=short",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_uppercase_hex",
+      "description": "v1 in upper case is not accepted.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239C2050E44BDFDB7CA28B7D455CFB107C4BED4446605C1C53ED334139E8AF",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "malformed_timestamp_too_long",
+      "description": "Timestamp with 13 digits.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1000000000000,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "multiple_signatures_one_valid",
+      "description": "Secret rotation: an old signature first, then the valid one.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=b4d28ecd1d8e801449624045ee4c31fe72874099074f9c344b3e9c79854741e4,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "multiple_signatures_valid_first",
+      "description": "Secret rotation: the valid signature first.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af,v1=b4d28ecd1d8e801449624045ee4c31fe72874099074f9c344b3e9c79854741e4",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "multiple_signatures_none_valid",
+      "description": "Several signatures, none for this secret.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=0000000000000000000000000000000000000000000000000000000000000000,v1=b4d28ecd1d8e801449624045ee4c31fe72874099074f9c344b3e9c79854741e4",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "whitespace_around_parts",
+      "description": "Spaces after commas are tolerated.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800, v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "unknown_scheme_ignored",
+      "description": "An unknown v0 entry is ignored, v1 still verifies.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v0=1111111111111111111111111111111111111111111111111111111111111111,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "unicode_body",
+      "description": "Non-ASCII body: HMAC over the UTF-8 bytes.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_fedcba9876543210fedcba9876543210\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"Café — factura nº 42 · 100 € · 請求書 ✓\"}}",
+      "header": "t=1765792800,v1=4ec49e7c181c03c6bf89435ad06ca3b93ad3525ab6bb79bf84b68a8198a43dc1",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF9mZWRjYmE5ODc2NTQzMjEwZmVkY2JhOTg3NjU0MzIxMCIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJDYWbDqSDigJQgZmFjdHVyYSBuwrogNDIgwrcgMTAwIOKCrCDCtyDoq4vmsYLmm7gg4pyTIn19",
+      "expected": true
+    },
+    {
+      "name": "whitespace_only_header",
+      "description": "Header of spaces and a tab only.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": " \t  ",
+      "now": 1765792800,
+      "failure": "no_header",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "missing_t_with_unknown_fields",
+      "description": "v1 and unknown fields, no t.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "foo=bar,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "missing_v1_with_v0",
+      "description": "t and an unknown v0 scheme only.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v0=1111111111111111111111111111111111111111111111111111111111111111",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "non_ascii_digits_timestamp",
+      "description": "Timestamp in Arabic-Indic digits is not a timestamp.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=١٧٦٥٧٩٢٨٠٠,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "fullwidth_digits_timestamp",
+      "description": "Timestamp in full-width digits is not a timestamp.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=１７６５７９２８００,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "malformed",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "duplicate_t_last_wins_valid",
+      "description": "Two t values: the last one is the signed one.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792805,t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "duplicate_t_last_wins_mismatch",
+      "description": "Two t values: the last one is not the signed one.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,t=1765792805,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": "mismatch",
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    },
+    {
+      "name": "duplicate_t_invalid_last_ignored",
+      "description": "An invalid later t is ignored; the earlier valid t is used.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,t=abc,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "uppercase_hex_beside_valid",
+      "description": "An uppercase v1 is ignored; the lowercase valid one verifies.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239C2050E44BDFDB7CA28B7D455CFB107C4BED4446605C1C53ED334139E8AF,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "extra_unknown_fields",
+      "description": "Unknown fields and a part without \"=\" are ignored.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,foo=bar,junk,v2=2222222222222222222222222222222222222222222222222222222222222222,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "nbsp_around_parts",
+      "description": "Unicode whitespace around parts is trimmed (String.prototype.trim).",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": " t=1765792800 ,　v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af ",
+      "now": 1765792800,
+      "failure": null,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "tolerance_zero_same_second",
+      "description": "Tolerance 0 accepts the exact second only.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "tolerance": 0,
+      "failure": null,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true
+    },
+    {
+      "name": "tolerance_zero_one_second_late",
+      "description": "Tolerance 0 refuses one second later.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792801,
+      "tolerance": 0,
+      "failure": "stale",
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false
+    }
+  ],
+  "construct_description": "constructEvent / construct_event with a correct signature: failure null = returns the event, \"invalid_payload\" = SignatureVerificationError with that code (not UTF-8 JSON of an object with object \"event\", string id and string type).",
+  "construct_cases": [
+    {
+      "name": "event",
+      "description": "A real event.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "failure": null
+    },
+    {
+      "name": "not_json",
+      "description": "Not JSON.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "bm90IGpzb24=",
+      "header": "t=1765792800,v1=cdf637c5bf9299f49b8fdc5258a25959dbd0771f36f4910316db86f05a85ea5b",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "json_array",
+      "description": "A JSON array.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "W10=",
+      "header": "t=1765792800,v1=e413b8f41f4d3d2ba431c7b25efd6ad5a13be312b554e4a345995a847c6ea72f",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "json_null",
+      "description": "JSON null.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "bnVsbA==",
+      "header": "t=1765792800,v1=4835b6c49a191ce80a2d1fad3693a088952936120a3d2818be71426e9682f50d",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "json_string",
+      "description": "A JSON string.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "ImV2ZW50Ig==",
+      "header": "t=1765792800,v1=193c1cf6af959415a6e234c2a786dcb3d577584f20d6629c8e38a612c00e7e7e",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "wrong_object",
+      "description": "object is not \"event\".",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6ImV2dF8xIiwib2JqZWN0IjoidXNlciIsInR5cGUiOiJldmVudC50ZXN0In0=",
+      "header": "t=1765792800,v1=f09fd0966b0126de3ce1cdc745b8b6c632b854118b09bd5ecad931ced7905f89",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "missing_id",
+      "description": "No id.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJvYmplY3QiOiJldmVudCIsInR5cGUiOiJldmVudC50ZXN0In0=",
+      "header": "t=1765792800,v1=be09daa733a3962c8dc1b626c387ac07e2270f2a3703661513044fa9465d1dbb",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "numeric_id",
+      "description": "id is a number.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6MSwib2JqZWN0IjoiZXZlbnQiLCJ0eXBlIjoiZXZlbnQudGVzdCJ9",
+      "header": "t=1765792800,v1=4bd0f9909bff8cfad02bd73dfeffeb0540f0e6170d4467586efef0715af46f81",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "missing_type",
+      "description": "No type.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6ImV2dF8xIiwib2JqZWN0IjoiZXZlbnQifQ==",
+      "header": "t=1765792800,v1=f54810d5aafe9086cef3d110b4cf9482de8cd3f706cad13ed947e69b4b2d1f38",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "null_type",
+      "description": "type is null.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6ImV2dF8xIiwib2JqZWN0IjoiZXZlbnQiLCJ0eXBlIjpudWxsfQ==",
+      "header": "t=1765792800,v1=e06cd6bc84d2046ce8d16bdd72416d2ebd8a330a22ca02a6a61d7af2ef9fcaa3",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    },
+    {
+      "name": "unknown_type_accepted",
+      "description": "An unknown type string is accepted (forward compatible).",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyJpZCI6ImV2dF8xIiwib2JqZWN0IjoiZXZlbnQiLCJ0eXBlIjoiZnV0dXJlLmV2ZW50IiwiZGF0YSI6e319",
+      "header": "t=1765792800,v1=0e5f35113455a4d9f8be3007aac105d3a8418723f531e689491c16dba2503627",
+      "now": 1765792800,
+      "failure": null
+    },
+    {
+      "name": "invalid_utf8",
+      "description": "Bytes that are not UTF-8.",
+      "secret": "atrsec_test_vector_secret_not_real_0000000000000",
+      "payload_base64": "eyL//iJ9",
+      "header": "t=1765792800,v1=8d9231d4a64d05a10515e395633b4bff348b62eb673483424b5f66346fd4b483",
+      "now": 1765792800,
+      "failure": "invalid_payload"
+    }
+  ],
+  "string_payload_description": "Strings with UTF-16 surrogates that are not a valid pair. secret_pieces / payload_pieces: join the pieces, a number being one UTF-16 code unit (JS String.fromCharCode, Python chr). Passed as a string, verify must equal `expected` and constructEvent / construct_event must fail with `failure` (or return the event) without any other exception; `payload_base64` is the UTF-8 the API hashes (each lone surrogate as U+FFFD), which must give the same result as bytes.",
+  "string_payload_cases": [
+    {
+      "name": "lone_high_surrogate_not_signed",
+      "description": "A lone high surrogate in a string payload, header of the original body.",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000"
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from ",
+        55296,
+        "Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIO+/vUF0cmFwYS4ifX0=",
+      "expected": false,
+      "failure": "mismatch"
+    },
+    {
+      "name": "lone_high_surrogate_signed",
+      "description": "A lone high surrogate, signed by the API (hashed as U+FFFD).",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000"
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from ",
+        55296,
+        "Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=dff4f429e56ce08c67b6f03456655faed259f4a826f8d841ceced6eb6624a7f8",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIO+/vUF0cmFwYS4ifX0=",
+      "expected": true,
+      "failure": null
+    },
+    {
+      "name": "lone_low_surrogate_signed",
+      "description": "A lone low surrogate, signed by the API (hashed as U+FFFD).",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000"
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from ",
+        56320,
+        "Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=dff4f429e56ce08c67b6f03456655faed259f4a826f8d841ceced6eb6624a7f8",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIO+/vUF0cmFwYS4ifX0=",
+      "expected": true,
+      "failure": null
+    },
+    {
+      "name": "reversed_pair_signed",
+      "description": "Low then high surrogate: two lone surrogates (two U+FFFD).",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000"
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from ",
+        56832,
+        55357,
+        "Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=e17c6953e6c3119a638ee91d8ccdb709831a0c0dbbbdcef53daff50b8bb2245d",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIO+/ve+/vUF0cmFwYS4ifX0=",
+      "expected": true,
+      "failure": null
+    },
+    {
+      "name": "surrogate_pair_code_units_signed",
+      "description": "High then low surrogate as separate code units: one character (U+1F600).",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000"
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from ",
+        55357,
+        56832,
+        "Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=9eab8a3741a3357c99ec4602723989d7d8b33eede4fe3f8486bdcf815fe9bbf2",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIPCfmIBBdHJhcGEuIn19",
+      "expected": true,
+      "failure": null
+    },
+    {
+      "name": "lone_surrogate_in_secret_not_signed",
+      "description": "A lone surrogate in the secret, header signed with the plain secret.",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000",
+        55296
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=40239c2050e44bdfdb7ca28b7d455cfb107c4bed4446605c1c53ed334139e8af",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": false,
+      "failure": "mismatch"
+    },
+    {
+      "name": "lone_surrogate_in_secret_signed",
+      "description": "A lone surrogate in the secret (hashed as U+FFFD), signed by the API with that secret.",
+      "secret_pieces": [
+        "atrsec_test_vector_secret_not_real_0000000000000",
+        55296
+      ],
+      "payload_pieces": [
+        "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"object\":\"event\",\"type\":\"event.test\",\"api_version\":\"2026-12-15\",\"created_at\":\"2025-12-15T10:00:00Z\",\"user_id\":null,\"data\":{\"message\":\"This is a test event from Atrapa.\"}}"
+      ],
+      "header": "t=1765792800,v1=3a20591a487cca52308787fc750bbfae2c8e8858d6c265b77d3056ecae158d24",
+      "now": 1765792800,
+      "tolerance": 300,
+      "payload_base64": "eyJpZCI6ImV2dF8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsIm9iamVjdCI6ImV2ZW50IiwidHlwZSI6ImV2ZW50LnRlc3QiLCJhcGlfdmVyc2lvbiI6IjIwMjYtMTItMTUiLCJjcmVhdGVkX2F0IjoiMjAyNS0xMi0xNVQxMDowMDowMFoiLCJ1c2VyX2lkIjpudWxsLCJkYXRhIjp7Im1lc3NhZ2UiOiJUaGlzIGlzIGEgdGVzdCBldmVudCBmcm9tIEF0cmFwYS4ifX0=",
+      "expected": true,
+      "failure": null
+    }
+  ],
+  "tolerance_description": "Signature tolerance values: valid=false must raise the validation error (code invalid_tolerance) before any check. The strings \"NaN\", \"Infinity\", \"-Infinity\" stand for those floats.",
+  "tolerance_cases": [
+    {
+      "tolerance": 0,
+      "valid": true
+    },
+    {
+      "tolerance": 300,
+      "valid": true
+    },
+    {
+      "tolerance": 0.5,
+      "valid": true
+    },
+    {
+      "tolerance": -1,
+      "valid": false
+    },
+    {
+      "tolerance": "NaN",
+      "valid": false
+    },
+    {
+      "tolerance": "Infinity",
+      "valid": false
+    },
+    {
+      "tolerance": "-Infinity",
+      "valid": false
+    }
+  ],
+  "now_description": "The current time given to the check (JS nowSeconds, Python now) for the \"valid\" case: valid=false must raise the validation error (code invalid_now) before any check. The strings \"NaN\", \"Infinity\", \"-Infinity\" stand for those floats.",
+  "now_cases": [
+    {
+      "now": 1765792800,
+      "valid": true
+    },
+    {
+      "now": 1765792800.9,
+      "valid": true
+    },
+    {
+      "now": "NaN",
+      "valid": false
+    },
+    {
+      "now": "Infinity",
+      "valid": false
+    },
+    {
+      "now": "-Infinity",
+      "valid": false
+    }
+  ]
+}

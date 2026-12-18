@@ -1,0 +1,3 @@
+# Every text file is checked out with LF line endings, on every platform (the shared test vectors and the
+# generated files are compared byte for byte by the tests).
+* text=auto eol=lf

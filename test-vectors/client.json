@@ -1,0 +1,4211 @@
+{
+  "description": "Client behaviour both SDKs must share (not derived from openapi.json): path ids, base URLs, header precedence, Retry-After parsing and retry scenarios (502/504 rule, body timeouts, redirects, POST retries, request_in_progress wait, 408/425 for reads, in-progress wait floor and wall-clock budget), the in-progress waited text, API keys, error classes, query values, first-page memo and shared defaults. See the comments in the generator.",
+  "generator": "test-vectors/generate-client-vectors.mjs",
+  "defaults": {
+    "base_url": "https://vualapp.com/atrapapp/api/v1",
+    "timeout_ms": 60000,
+    "timeout_scope": "whole attempt: request, response headers and the complete body",
+    "max_retries": 2,
+    "max_retry_time_ms": 60000,
+    "initial_retry_delay_ms": 500,
+    "max_retry_delay_ms": 8000,
+    "max_jitter_fraction": 0.25,
+    "idempotent_methods": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PUT"
+    ],
+    "post_retry_statuses": [
+      408,
+      425,
+      429,
+      502,
+      503,
+      504
+    ],
+    "read_retry_4xx": [
+      408,
+      425
+    ],
+    "in_progress_wait_budget": "max_retry_time_ms",
+    "min_in_progress_wait_ms": 1000,
+    "auto_idempotency_key": true,
+    "max_id_length": 256,
+    "signature_tolerance_seconds": 300,
+    "user_agent": {
+      "js": "atrapa-node/<version>",
+      "python": "atrapa-python/<version>"
+    }
+  },
+  "path_ids": [
+    {
+      "id": "usr_0123456789abcdef",
+      "valid": true,
+      "encoded": "usr_0123456789abcdef"
+    },
+    {
+      "id": "x.y",
+      "valid": true,
+      "encoded": "x.y"
+    },
+    {
+      "id": "...",
+      "valid": true,
+      "encoded": "..."
+    },
+    {
+      "id": "a..b",
+      "valid": true,
+      "encoded": "a..b"
+    },
+    {
+      "id": ".hidden",
+      "valid": true,
+      "encoded": ".hidden"
+    },
+    {
+      "id": "it's(1)*!~-_",
+      "valid": true,
+      "encoded": "it's(1)*!~-_"
+    },
+    {
+      "id": "a:b@c$d&e+f,g;h=i",
+      "valid": true,
+      "encoded": "a%3Ab%40c%24d%26e%2Bf%2Cg%3Bh%3Di"
+    },
+    {
+      "id": "%2e%2e",
+      "valid": true,
+      "encoded": "%252e%252e"
+    },
+    {
+      "id": "\u00f1and\u00fa",
+      "valid": true,
+      "encoded": "%C3%B1and%C3%BA"
+    },
+    {
+      "id": "\ud83d\ude00",
+      "valid": true,
+      "encoded": "%F0%9F%98%80"
+    },
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": true,
+      "encoded": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9",
+      "valid": true,
+      "encoded": "%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9"
+    },
+    {
+      "id": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "valid": true,
+      "encoded": "%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80"
+    },
+    {
+      "id": "",
+      "valid": false,
+      "why": "empty"
+    },
+    {
+      "id": ".",
+      "valid": false,
+      "why": "dot"
+    },
+    {
+      "id": "..",
+      "valid": false,
+      "why": "dot-dot"
+    },
+    {
+      "id": "a/b",
+      "valid": false,
+      "why": "slash"
+    },
+    {
+      "id": "../admin",
+      "valid": false,
+      "why": "traversal"
+    },
+    {
+      "id": "a\\b",
+      "valid": false,
+      "why": "backslash"
+    },
+    {
+      "id": "a?b",
+      "valid": false,
+      "why": "question mark"
+    },
+    {
+      "id": "a#b",
+      "valid": false,
+      "why": "hash"
+    },
+    {
+      "id": " a",
+      "valid": false,
+      "why": "leading space"
+    },
+    {
+      "id": "a ",
+      "valid": false,
+      "why": "trailing space"
+    },
+    {
+      "id": "a b",
+      "valid": false,
+      "why": "space"
+    },
+    {
+      "id": "a\tb",
+      "valid": false,
+      "why": "tab"
+    },
+    {
+      "id": "a\nb",
+      "valid": false,
+      "why": "newline"
+    },
+    {
+      "id": "a\rb",
+      "valid": false,
+      "why": "carriage return"
+    },
+    {
+      "id": "a\u0000b",
+      "valid": false,
+      "why": "NUL"
+    },
+    {
+      "id": "a\u001fb",
+      "valid": false,
+      "why": "unit separator"
+    },
+    {
+      "id": "a\u007fb",
+      "valid": false,
+      "why": "DEL"
+    },
+    {
+      "id": "a\u0085b",
+      "valid": false,
+      "why": "NEL"
+    },
+    {
+      "id": "a\u00a0b",
+      "valid": false,
+      "why": "no-break space"
+    },
+    {
+      "id": "a\u1680b",
+      "valid": false,
+      "why": "ogham space"
+    },
+    {
+      "id": "a\u2003b",
+      "valid": false,
+      "why": "em space"
+    },
+    {
+      "id": "a\u200bb",
+      "valid": false,
+      "why": "zero-width space"
+    },
+    {
+      "id": "a\u2028b",
+      "valid": false,
+      "why": "line separator"
+    },
+    {
+      "id": "a\u3000b",
+      "valid": false,
+      "why": "ideographic space"
+    },
+    {
+      "id": "a\ufeffb",
+      "valid": false,
+      "why": "byte order mark"
+    },
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false,
+      "why": "257 characters"
+    },
+    {
+      "id": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9",
+      "valid": false,
+      "why": "257 characters (non-ASCII)"
+    },
+    {
+      "id": "a\ud800b",
+      "valid": false,
+      "why": "lone surrogate"
+    }
+  ],
+  "api_keys": [
+    {
+      "key": "atr_live_0123456789abcdefABCDEF",
+      "valid": true
+    },
+    {
+      "key": "atr_test_x!#$%&()*+,-./:;<=>?@[]^_{|}~",
+      "valid": true
+    },
+    {
+      "key": "atr_live_SECRETPART123\n",
+      "valid": false,
+      "why": "trailing newline (a key read from a file)"
+    },
+    {
+      "key": "atr_live_SECRETPART123\r\nX-Evil: 1",
+      "valid": false,
+      "why": "CRLF header injection"
+    },
+    {
+      "key": "atr_live_SECRET PART123",
+      "valid": false,
+      "why": "space"
+    },
+    {
+      "key": "atr_live_SECRETPART123\t",
+      "valid": false,
+      "why": "tab"
+    },
+    {
+      "key": " atr_live_SECRETPART123",
+      "valid": false,
+      "why": "leading space"
+    },
+    {
+      "key": "atr_live_SECRETP\u00c4RT123",
+      "valid": false,
+      "why": "non-ASCII letter"
+    },
+    {
+      "key": "atr_live_SECRETPART123\u00a0",
+      "valid": false,
+      "why": "no-break space"
+    },
+    {
+      "key": "atr_live_SECRET\u0000PART123",
+      "valid": false,
+      "why": "NUL"
+    },
+    {
+      "key": "atr_live_SECRETPART123\u007f",
+      "valid": false,
+      "why": "DEL"
+    },
+    {
+      "key": "atr_live_SECRETPART123\ud83d\ude00",
+      "valid": false,
+      "why": "emoji"
+    }
+  ],
+  "base_urls": [
+    {
+      "input": "https://vualapp.com/atrapapp/api/v1",
+      "valid": true,
+      "normalized": "https://vualapp.com/atrapapp/api/v1"
+    },
+    {
+      "input": "https://vualapp.com/atrapapp/api/v1/",
+      "valid": true,
+      "normalized": "https://vualapp.com/atrapapp/api/v1"
+    },
+    {
+      "input": "https://vualapp.com/atrapapp/api/v1///",
+      "valid": true,
+      "normalized": "https://vualapp.com/atrapapp/api/v1"
+    },
+    {
+      "input": "https://vualapp.com",
+      "valid": true,
+      "normalized": "https://vualapp.com"
+    },
+    {
+      "input": "https://vualapp.com/",
+      "valid": true,
+      "normalized": "https://vualapp.com"
+    },
+    {
+      "input": "https://staging.example.test:8443/api/v1",
+      "valid": true,
+      "normalized": "https://staging.example.test:8443/api/v1"
+    },
+    {
+      "input": "HTTPS://Vualapp.com/v1/",
+      "valid": true,
+      "normalized": "HTTPS://Vualapp.com/v1"
+    },
+    {
+      "input": "https://[2001:db8::1]/v1",
+      "valid": true,
+      "normalized": "https://[2001:db8::1]/v1"
+    },
+    {
+      "input": "http://localhost:4000/v1",
+      "valid": true,
+      "normalized": "http://localhost:4000/v1"
+    },
+    {
+      "input": "http://LOCALHOST:4000/v1/",
+      "valid": true,
+      "normalized": "http://LOCALHOST:4000/v1"
+    },
+    {
+      "input": "http://127.0.0.1/v1",
+      "valid": true,
+      "normalized": "http://127.0.0.1/v1"
+    },
+    {
+      "input": "http://[::1]:8080/v1",
+      "valid": true,
+      "normalized": "http://[::1]:8080/v1"
+    },
+    {
+      "input": "http://vualapp.com/atrapapp/api/v1",
+      "valid": false,
+      "why": "plain http to a remote host"
+    },
+    {
+      "input": "http://localhost.evil.test/v1",
+      "valid": false,
+      "why": "http, host only starts with localhost"
+    },
+    {
+      "input": "http://127.0.0.2/v1",
+      "valid": false,
+      "why": "http to another loopback address"
+    },
+    {
+      "input": "http://[::2]/v1",
+      "valid": false,
+      "why": "http to another IPv6 address"
+    },
+    {
+      "input": "ftp://vualapp.com/v1",
+      "valid": false,
+      "why": "scheme"
+    },
+    {
+      "input": "javascript:alert(1)",
+      "valid": false,
+      "why": "not a hierarchical URL"
+    },
+    {
+      "input": "https://user:pass@vualapp.com/v1",
+      "valid": false,
+      "why": "user info"
+    },
+    {
+      "input": "https://user@vualapp.com/v1",
+      "valid": false,
+      "why": "user name"
+    },
+    {
+      "input": "https://vualapp.com/v1?x=1",
+      "valid": false,
+      "why": "query"
+    },
+    {
+      "input": "https://vualapp.com/v1?",
+      "valid": false,
+      "why": "empty query"
+    },
+    {
+      "input": "https://vualapp.com/v1#top",
+      "valid": false,
+      "why": "fragment"
+    },
+    {
+      "input": "//vualapp.com/v1",
+      "valid": false,
+      "why": "scheme-relative"
+    },
+    {
+      "input": "vualapp.com/v1",
+      "valid": false,
+      "why": "no scheme"
+    },
+    {
+      "input": "",
+      "valid": false,
+      "why": "empty"
+    },
+    {
+      "input": "https://",
+      "valid": false,
+      "why": "no host"
+    },
+    {
+      "input": "https://:443/v1",
+      "valid": false,
+      "why": "port without host"
+    },
+    {
+      "input": "https://vualapp.com:/v1",
+      "valid": false,
+      "why": "empty port"
+    },
+    {
+      "input": "https://vualapp.com:99999/v1",
+      "valid": false,
+      "why": "port out of range"
+    },
+    {
+      "input": "https://vualapp.com:44a/v1",
+      "valid": false,
+      "why": "non-numeric port"
+    },
+    {
+      "input": "https://vual app.com/v1",
+      "valid": false,
+      "why": "space in host"
+    },
+    {
+      "input": " https://vualapp.com/v1",
+      "valid": false,
+      "why": "leading space"
+    },
+    {
+      "input": "https://vualapp.com/v1\n",
+      "valid": false,
+      "why": "trailing newline"
+    },
+    {
+      "input": "https://vual_app.com/v1",
+      "valid": false,
+      "why": "underscore in host"
+    },
+    {
+      "input": "https://vualapp..com/v1",
+      "valid": false,
+      "why": "empty label"
+    },
+    {
+      "input": "https://xn--bcher-kva.example/v1",
+      "valid": true,
+      "normalized": "https://xn--bcher-kva.example/v1"
+    },
+    {
+      "input": "https://b\u00fccher.example/v1",
+      "valid": false,
+      "why": "non-ASCII host (use the punycode form)"
+    },
+    {
+      "input": "https://[::1/v1",
+      "valid": false,
+      "why": "unclosed IPv6 bracket"
+    },
+    {
+      "input": "https://[zz::1]/v1",
+      "valid": false,
+      "why": "invalid IPv6 address"
+    }
+  ],
+  "headers": [
+    {
+      "name": "sdk_headers_on_get",
+      "call": "get",
+      "expect": {
+        "accept": "application/json",
+        "authorization": "<sdk>",
+        "user-agent": "<sdk>"
+      },
+      "absent": [
+        "idempotency-key",
+        "content-type"
+      ]
+    },
+    {
+      "name": "default_headers_cannot_replace_sdk_headers",
+      "call": "post",
+      "default_headers": {
+        "authorization": "Bearer attacker",
+        "AUTHORIZATION": "Bearer attacker2",
+        "User-Agent": "spoof/1.0",
+        "Accept": "text/html",
+        "content-type": "text/plain",
+        "X-Trace": "from-default"
+      },
+      "expect": {
+        "authorization": "<sdk>",
+        "user-agent": "<sdk>",
+        "accept": "application/json",
+        "content-type": "application/json",
+        "x-trace": "from-default",
+        "idempotency-key": "<auto>"
+      },
+      "absent": []
+    },
+    {
+      "name": "request_headers_cannot_replace_sdk_headers",
+      "call": "get",
+      "request_headers": {
+        "Authorization": "Bearer attacker",
+        "accept": "text/html",
+        "USER-AGENT": "spoof/1.0"
+      },
+      "expect": {
+        "authorization": "<sdk>",
+        "accept": "application/json",
+        "user-agent": "<sdk>"
+      },
+      "absent": []
+    },
+    {
+      "name": "request_header_wins_over_default_header",
+      "call": "get",
+      "default_headers": {
+        "X-Trace": "from-default",
+        "X-Only-Default": "1"
+      },
+      "request_headers": {
+        "x-trace": "from-request"
+      },
+      "expect": {
+        "x-trace": "from-request",
+        "x-only-default": "1"
+      },
+      "absent": []
+    },
+    {
+      "name": "post_gets_auto_idempotency_key",
+      "call": "post",
+      "expect": {
+        "idempotency-key": "<auto>",
+        "content-type": "application/json"
+      },
+      "absent": []
+    },
+    {
+      "name": "request_idempotency_header_any_case_is_the_option",
+      "call": "post",
+      "request_headers": {
+        "IDEMPOTENCY-key": "key-from-header"
+      },
+      "expect": {
+        "idempotency-key": "key-from-header"
+      },
+      "absent": []
+    },
+    {
+      "name": "idempotency_option_wins_over_header",
+      "call": "post",
+      "request_headers": {
+        "Idempotency-Key": "key-from-header"
+      },
+      "idempotency_key": "key-from-option",
+      "expect": {
+        "idempotency-key": "key-from-option"
+      },
+      "absent": []
+    },
+    {
+      "name": "default_idempotency_header_is_ignored",
+      "call": "post",
+      "default_headers": {
+        "Idempotency-Key": "shared-default-key"
+      },
+      "expect": {
+        "idempotency-key": "<auto>"
+      },
+      "absent": []
+    },
+    {
+      "name": "get_never_sends_idempotency_key",
+      "call": "get",
+      "request_headers": {
+        "Idempotency-Key": "key-from-header"
+      },
+      "idempotency_key": "key-from-option",
+      "expect": {},
+      "absent": [
+        "idempotency-key"
+      ]
+    },
+    {
+      "name": "auto_key_disabled",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "expect": {},
+      "absent": [
+        "idempotency-key"
+      ]
+    },
+    {
+      "name": "auto_key_disabled_explicit_key_still_sent",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "idempotency_key": "key-from-option",
+      "expect": {
+        "idempotency-key": "key-from-option"
+      },
+      "absent": []
+    }
+  ],
+  "retry_after": [
+    {
+      "value": "5",
+      "now": 1765792800,
+      "expected": 5
+    },
+    {
+      "value": "0",
+      "now": 1765792800,
+      "expected": 0
+    },
+    {
+      "value": "1.5",
+      "now": 1765792800,
+      "expected": 1.5
+    },
+    {
+      "value": " 7 ",
+      "now": 1765792800,
+      "expected": 7
+    },
+    {
+      "value": "-1",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "+3",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "1e3",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "abc",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "\u0663",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "Mon, 15 Dec 2025 10:00:30 GMT",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 10:00:30 UTC",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 10:00:30 -0000",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 10:00:30 +0000",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 11:00:30 +0100",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 08:30:30 -0130",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "15 Dec 2025 10:00:30 GMT",
+      "now": 1765792800,
+      "expected": 30
+    },
+    {
+      "value": "Mon, 15 Dec 2025 09:59:00 GMT",
+      "now": 1765792800,
+      "expected": 0
+    },
+    {
+      "value": "Mon, 31 Feb 2025 10:00:00 GMT",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "Mon, 15 Foo 2025 10:00:00 GMT",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "Mon, 15 Dec 2025 25:00:00 GMT",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "Monday, 15-Dec-25 10:00:30 GMT",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "Mon Dec 15 10:00:30 2025",
+      "now": 1765792800,
+      "expected": null
+    },
+    {
+      "value": "2025-12-15T10:00:30Z",
+      "now": 1765792800,
+      "expected": null
+    }
+  ],
+  "retries": [
+    {
+      "name": "get_504_upstream_timeout_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_502_upstream_unavailable_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "post_with_auto_key_504_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_500_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_explicit_key_500_not_retried",
+      "call": "post",
+      "idempotency_key": "key-from-option",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error"
+        },
+        "idempotency_key": "key-from-option"
+      }
+    },
+    {
+      "name": "post_with_auto_key_507_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 507,
+          "type": "api_error",
+          "code": "insufficient_storage"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 507,
+          "code": "insufficient_storage"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_500_with_retry_after_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_501_with_retry_after_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 501,
+          "type": "api_error",
+          "code": "not_implemented",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 501,
+          "code": "not_implemented"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_502_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_503_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "dependency_unavailable",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          2000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_408_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_425_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 425,
+          "type": "invalid_request_error",
+          "code": "too_early"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_409_with_retry_after_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "conflict_error",
+          "code": "billing_unavailable",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_409_without_retry_after_not_retried",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "conflict_error",
+          "code": "sync_in_progress"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ConflictError",
+          "status": 409,
+          "code": "sync_in_progress"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_with_auto_key_network_error_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "network_error": true
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_without_key_503_with_retry_after_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "dependency_unavailable",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ServiceUnavailableError",
+          "status": 503,
+          "code": "dependency_unavailable"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_without_key_408_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "InvalidRequestError",
+          "status": 408,
+          "code": "request_timeout"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "get_500_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "delete_500_retried",
+      "call": "delete",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_408_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_425_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 425,
+          "type": "invalid_request_error",
+          "code": "too_early"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "delete_408_retried",
+      "call": "delete",
+      "responses": [
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_408_retries_exhausted",
+      "call": "get",
+      "max_retries": 1,
+      "responses": [
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        },
+        {
+          "status": 408,
+          "type": "invalid_request_error",
+          "code": "request_timeout"
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": {
+          "error": "InvalidRequestError",
+          "status": 408,
+          "code": "request_timeout"
+        }
+      }
+    },
+    {
+      "name": "get_400_not_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 400,
+          "type": "invalid_request_error",
+          "code": "validation_failed"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "InvalidRequestError",
+          "status": 400,
+          "code": "validation_failed"
+        }
+      }
+    },
+    {
+      "name": "get_409_with_retry_after_not_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 409,
+          "type": "conflict_error",
+          "code": "billing_unavailable",
+          "retry_after": "1"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ConflictError",
+          "status": 409,
+          "code": "billing_unavailable"
+        }
+      }
+    },
+    {
+      "name": "post_with_explicit_key_503_retried_same_key",
+      "call": "post",
+      "idempotency_key": "key-from-option",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "key-from-option"
+      }
+    },
+    {
+      "name": "post_without_key_504_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 504,
+          "type": "api_error",
+          "code": "upstream_timeout"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 504,
+          "code": "upstream_timeout"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_without_key_502_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 502,
+          "code": "upstream_unavailable"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_without_key_500_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_without_key_network_error_not_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "network_error": true
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIConnectionError"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_without_key_429_retried",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 429,
+          "type": "rate_limit_error",
+          "code": "rate_limited",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retried_same_key",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          2000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_three_times_then_ok",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          2000,
+          2000,
+          2000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_until_the_default_budget_ends",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 31,
+        "sleeps_ms": [
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 60 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_until_a_short_budget_ends",
+      "call": "post",
+      "max_retry_time_ms": 5000,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          2000,
+          2000,
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 5 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_max_retries_zero_raises_at_once",
+      "call": "post",
+      "max_retries": 0,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_explicit_key_kept",
+      "call": "post",
+      "idempotency_key": "key-from-option",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "1"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "1"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "1"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 5,
+        "sleeps_ms": [
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "key-from-option"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retry_after_honoured",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "5"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "3"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "1"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          5000,
+          3000,
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_without_retry_after_uses_backoff",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 5,
+        "sleeps_ms": [
+          1000,
+          1000,
+          2000,
+          4000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retry_after_zero_waits_one_second",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          1000,
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retry_after_zero_until_the_default_budget_ends",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 61,
+        "sleeps_ms": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 60 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retry_after_past_date_waits_one_second",
+      "call": "post",
+      "max_retry_time_ms": 3000,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "Mon, 15 Dec 2025 09:59:00 GMT"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "Mon, 15 Dec 2025 09:59:00 GMT"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "Mon, 15 Dec 2025 09:59:00 GMT"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "Mon, 15 Dec 2025 09:59:00 GMT"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "Mon, 15 Dec 2025 09:59:00 GMT"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          1000,
+          1000,
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 3 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_retry_after_fraction_waits_one_second",
+      "call": "post",
+      "max_retry_time_ms": 3500,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0.001"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0.001"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0.001"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0.001"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0.001"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          1000,
+          1000,
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 3 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_budget_under_one_second_does_not_wait",
+      "call": "post",
+      "max_retry_time_ms": 800,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 0 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_budget_boundary_exactly_one_second_left_waits",
+      "call": "post",
+      "max_retry_time_ms": 2300,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0",
+          "attempt_ms": 300
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          1000,
+          1000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_budget_boundary_just_under_one_second_left_gives_up",
+      "call": "post",
+      "max_retry_time_ms": 2300,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0",
+          "attempt_ms": 301
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 1.301 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_502_after_request_in_progress_budget_boundary_nothing_left_not_retried",
+      "call": "post",
+      "max_retry_time_ms": 2600,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0",
+          "attempt_ms": 300
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable",
+          "attempt_ms": 300
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          1000,
+          1000
+        ],
+        "outcome": {
+          "error": "APIError",
+          "status": 502,
+          "code": "upstream_unavailable"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_502_after_request_in_progress_budget_boundary_one_millisecond_left_retried",
+      "call": "post",
+      "max_retry_time_ms": 2601,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "0",
+          "attempt_ms": 300
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable",
+          "attempt_ms": 300
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          1000,
+          1000,
+          1
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_wait_counts_attempt_time",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 10000
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 6,
+        "sleeps_ms": [
+          2000,
+          2000,
+          2000,
+          2000,
+          2000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 60 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_then_attempt_time_counts_for_later_retries",
+      "call": "post",
+      "max_retries": 5,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2",
+          "attempt_ms": 25000
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable",
+          "attempt_ms": 25000
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable",
+          "attempt_ms": 25000
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable",
+          "attempt_ms": 25000
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 4,
+        "sleeps_ms": [
+          2000,
+          1000,
+          2000
+        ],
+        "outcome": {
+          "error": "APIError",
+          "status": 502,
+          "code": "upstream_unavailable"
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "get_attempt_time_not_counted_without_request_in_progress",
+      "call": "get",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable",
+          "attempt_ms": 40000
+        },
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable",
+          "attempt_ms": 40000
+        },
+        {
+          "status": 200,
+          "attempt_ms": 40000
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          500,
+          1000
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_waits_do_not_use_max_retries",
+      "call": "post",
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable"
+        },
+        {
+          "status": 502,
+          "type": "api_error",
+          "code": "upstream_unavailable"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 6,
+        "sleeps_ms": [
+          2000,
+          2000,
+          2000,
+          4000,
+          8000
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_409_request_in_progress_shares_the_budget_with_other_waits",
+      "call": "post",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "dependency_unavailable",
+          "retry_after": "55"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 5,
+        "sleeps_ms": [
+          55000,
+          2000,
+          2000,
+          1000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress",
+          "message_includes": [
+            "still running",
+            "may still complete",
+            "GET",
+            "same",
+            "the SDK gave up after using 60 s of its retry budget"
+          ]
+        },
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_without_key_409_request_in_progress_bounded_by_max_retries",
+      "call": "post",
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 409,
+          "type": "idempotency_error",
+          "code": "request_in_progress",
+          "retry_after": "2"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          2000,
+          2000
+        ],
+        "outcome": {
+          "error": "IdempotencyError",
+          "status": 409,
+          "code": "request_in_progress"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "get_network_error_retried",
+      "call": "get",
+      "responses": [
+        {
+          "network_error": true
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_501_not_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 501,
+          "type": "api_error",
+          "code": "not_implemented"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 501,
+          "code": "not_implemented"
+        }
+      }
+    },
+    {
+      "name": "get_retries_exhausted",
+      "call": "get",
+      "max_retries": 2,
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          500,
+          1000
+        ],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error"
+        }
+      }
+    },
+    {
+      "name": "retry_after_seconds_used",
+      "call": "get",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable",
+          "retry_after": "2"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          2000
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "retry_after_clamped_to_remaining_budget",
+      "call": "get",
+      "max_retry_time_ms": 1500,
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable",
+          "retry_after": "30"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          1500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "retry_budget_exhausted",
+      "call": "get",
+      "max_retries": 5,
+      "max_retry_time_ms": 1000,
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        }
+      ],
+      "expect": {
+        "attempts": 3,
+        "sleeps_ms": [
+          500,
+          500
+        ],
+        "outcome": {
+          "error": "APIError",
+          "status": 500,
+          "code": "internal_error"
+        }
+      }
+    },
+    {
+      "name": "retry_budget_zero_disables_retries",
+      "call": "get",
+      "max_retry_time_ms": 0,
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ServiceUnavailableError",
+          "status": 503,
+          "code": "service_unavailable"
+        }
+      }
+    },
+    {
+      "name": "max_retries_zero",
+      "call": "get",
+      "max_retries": 0,
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ServiceUnavailableError",
+          "status": 503,
+          "code": "service_unavailable"
+        }
+      }
+    },
+    {
+      "name": "delete_retried_then_404_is_not_found",
+      "call": "delete",
+      "responses": [
+        {
+          "status": 503,
+          "type": "service_unavailable",
+          "code": "service_unavailable"
+        },
+        {
+          "status": 404,
+          "type": "not_found_error",
+          "code": "resource_missing"
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": {
+          "error": "NotFoundError",
+          "status": 404,
+          "code": "resource_missing"
+        }
+      }
+    },
+    {
+      "name": "get_503_api_error_type_is_service_unavailable",
+      "call": "get",
+      "max_retries": 0,
+      "responses": [
+        {
+          "status": 503,
+          "type": "api_error",
+          "code": "service_unavailable"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "ServiceUnavailableError",
+          "status": 503,
+          "code": "service_unavailable"
+        }
+      }
+    },
+    {
+      "name": "get_503_api_error_type_retried",
+      "call": "get",
+      "responses": [
+        {
+          "status": 503,
+          "type": "api_error",
+          "code": "service_unavailable"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_504_with_another_type_is_api_error",
+      "call": "get",
+      "max_retries": 0,
+      "responses": [
+        {
+          "status": 504,
+          "type": "service_unavailable",
+          "code": "upstream_timeout"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APIError",
+          "status": 504,
+          "code": "upstream_timeout"
+        }
+      }
+    },
+    {
+      "name": "get_timeout_before_headers_retried",
+      "call": "get",
+      "timeout_ms": 200,
+      "responses": [
+        {
+          "timeout": "headers"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_timeout_while_reading_body_retried",
+      "call": "get",
+      "timeout_ms": 200,
+      "responses": [
+        {
+          "timeout": "body"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "get_timeout_while_reading_body_exhausted",
+      "call": "get",
+      "timeout_ms": 200,
+      "max_retries": 1,
+      "responses": [
+        {
+          "timeout": "body"
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": {
+          "error": "APITimeoutError"
+        }
+      }
+    },
+    {
+      "name": "post_with_auto_key_body_timeout_retried_same_key",
+      "call": "post",
+      "timeout_ms": 200,
+      "responses": [
+        {
+          "timeout": "body"
+        },
+        {
+          "status": 201
+        }
+      ],
+      "expect": {
+        "attempts": 2,
+        "sleeps_ms": [
+          500
+        ],
+        "outcome": "ok",
+        "idempotency_key": "same"
+      }
+    },
+    {
+      "name": "post_without_key_body_timeout_not_retried",
+      "call": "post",
+      "timeout_ms": 200,
+      "auto_idempotency_key": false,
+      "responses": [
+        {
+          "timeout": "body"
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "APITimeoutError"
+        },
+        "idempotency_key": "absent"
+      }
+    },
+    {
+      "name": "redirect_is_an_error_never_followed",
+      "call": "get",
+      "client_follows_redirects": true,
+      "responses": [
+        {
+          "status": 302,
+          "location": "https://evil.example/steal"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "AtrapaError",
+          "status": 302
+        }
+      }
+    },
+    {
+      "name": "redirect_on_delete_is_an_error_never_followed",
+      "call": "delete",
+      "client_follows_redirects": true,
+      "responses": [
+        {
+          "status": 307,
+          "location": "https://evil.example/steal"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "expect": {
+        "attempts": 1,
+        "sleeps_ms": [],
+        "outcome": {
+          "error": "AtrapaError",
+          "status": 307
+        }
+      }
+    }
+  ],
+  "in_progress_waited": [
+    {
+      "waited_ms": 0,
+      "text": "0"
+    },
+    {
+      "waited_ms": 0.4,
+      "text": "0"
+    },
+    {
+      "waited_ms": 0.6,
+      "text": "0.001"
+    },
+    {
+      "waited_ms": 100,
+      "text": "0.1"
+    },
+    {
+      "waited_ms": 1000,
+      "text": "1"
+    },
+    {
+      "waited_ms": 1500.4,
+      "text": "1.5"
+    },
+    {
+      "waited_ms": 6000,
+      "text": "6"
+    },
+    {
+      "waited_ms": 59999.6,
+      "text": "60"
+    },
+    {
+      "waited_ms": 60000,
+      "text": "60"
+    },
+    {
+      "waited_ms": 61250,
+      "text": "61.25"
+    },
+    {
+      "waited_ms": 1000001,
+      "text": "1000.001"
+    },
+    {
+      "waited_ms": 1234567,
+      "text": "1234.567"
+    },
+    {
+      "waited_ms": 1234567.89,
+      "text": "1234.568"
+    },
+    {
+      "waited_ms": 3600010,
+      "text": "3600.01"
+    },
+    {
+      "waited_ms": 123456789012345,
+      "text": "123456789012.345"
+    },
+    {
+      "waited_ms": 1e+21,
+      "text": "1000000000000000000"
+    }
+  ],
+  "error_mapping": [
+    {
+      "status": 503,
+      "body": {
+        "type": "service_unavailable",
+        "code": "atrapa_disabled"
+      },
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 503,
+      "body": {
+        "type": "service_unavailable",
+        "code": "service_unavailable"
+      },
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 503,
+      "body": {
+        "type": "api_error",
+        "code": "service_unavailable"
+      },
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 503,
+      "body": {
+        "type": "invalid_request_error",
+        "code": "x"
+      },
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 503,
+      "body": null,
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 503,
+      "body": "text",
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 502,
+      "body": {
+        "type": "api_error",
+        "code": "upstream_unavailable"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 504,
+      "body": {
+        "type": "api_error",
+        "code": "upstream_timeout"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 502,
+      "body": "text",
+      "expect": "APIError"
+    },
+    {
+      "status": 504,
+      "body": null,
+      "expect": "APIError"
+    },
+    {
+      "status": 504,
+      "body": {
+        "type": "service_unavailable",
+        "code": "upstream_timeout"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 500,
+      "body": {
+        "type": "api_error",
+        "code": "internal_error"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 500,
+      "body": {
+        "type": "invalid_request_error",
+        "code": "x"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 501,
+      "body": {
+        "type": "api_error",
+        "code": "not_implemented"
+      },
+      "expect": "APIError"
+    },
+    {
+      "status": 599,
+      "body": null,
+      "expect": "APIError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "invalid_request_error",
+        "code": "validation_failed"
+      },
+      "expect": "InvalidRequestError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "not_found_error",
+        "code": "x"
+      },
+      "expect": "NotFoundError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "brand_new_error",
+        "code": "x"
+      },
+      "expect": "InvalidRequestError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "constructor",
+        "code": "x"
+      },
+      "expect": "InvalidRequestError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "__proto__",
+        "code": "x"
+      },
+      "expect": "InvalidRequestError"
+    },
+    {
+      "status": 400,
+      "body": {
+        "type": "toString",
+        "code": "x"
+      },
+      "expect": "InvalidRequestError"
+    },
+    {
+      "status": 401,
+      "body": null,
+      "expect": "AuthenticationError"
+    },
+    {
+      "status": 403,
+      "body": {
+        "type": "permission_error",
+        "code": "origin_not_allowed"
+      },
+      "expect": "PermissionDeniedError"
+    },
+    {
+      "status": 404,
+      "body": "text",
+      "expect": "NotFoundError"
+    },
+    {
+      "status": 409,
+      "body": {
+        "type": "conflict_error",
+        "code": "sync_in_progress"
+      },
+      "expect": "ConflictError"
+    },
+    {
+      "status": 409,
+      "body": {
+        "type": "idempotency_error",
+        "code": "request_in_progress"
+      },
+      "expect": "IdempotencyError"
+    },
+    {
+      "status": 409,
+      "body": null,
+      "expect": "ConflictError"
+    },
+    {
+      "status": 422,
+      "body": null,
+      "expect": "IdempotencyError"
+    },
+    {
+      "status": 429,
+      "body": {
+        "type": "rate_limit_error",
+        "code": "rate_limited"
+      },
+      "expect": "RateLimitError"
+    },
+    {
+      "status": 429,
+      "body": {
+        "type": "service_unavailable",
+        "code": "x"
+      },
+      "expect": "ServiceUnavailableError"
+    },
+    {
+      "status": 418,
+      "body": null,
+      "expect": "AtrapaError"
+    },
+    {
+      "status": 302,
+      "body": null,
+      "expect": "AtrapaError"
+    }
+  ],
+  "query_values": [
+    {
+      "name": "utc_midnight",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 2026,
+        "month": 12,
+        "day": 1,
+        "hour": 0,
+        "minute": 0,
+        "second": 0,
+        "microsecond": 0,
+        "offset_minutes": 0
+      },
+      "expected": "created_after=2026-12-01T00%3A00%3A00.000Z"
+    },
+    {
+      "name": "plus_two_hours_to_utc",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 2026,
+        "month": 12,
+        "day": 1,
+        "hour": 0,
+        "minute": 0,
+        "second": 0,
+        "microsecond": 0,
+        "offset_minutes": 120
+      },
+      "expected": "created_after=2026-11-30T22%3A00%3A00.000Z"
+    },
+    {
+      "name": "minus_offset_crosses_year",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 2026,
+        "month": 12,
+        "day": 31,
+        "hour": 23,
+        "minute": 30,
+        "second": 0,
+        "microsecond": 0,
+        "offset_minutes": -90
+      },
+      "expected": "created_after=2027-01-01T01%3A00%3A00.000Z"
+    },
+    {
+      "name": "milliseconds_kept",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 2026,
+        "month": 6,
+        "day": 15,
+        "hour": 8,
+        "minute": 5,
+        "second": 9,
+        "microsecond": 123000,
+        "offset_minutes": 0
+      },
+      "expected": "created_after=2026-06-15T08%3A05%3A09.123Z"
+    },
+    {
+      "name": "microseconds_truncated",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 2026,
+        "month": 6,
+        "day": 15,
+        "hour": 8,
+        "minute": 5,
+        "second": 9,
+        "microsecond": 123999,
+        "offset_minutes": 0
+      },
+      "expected": "created_after=2026-06-15T08%3A05%3A09.123Z"
+    },
+    {
+      "name": "year_one",
+      "kind": "aware_datetime",
+      "value": {
+        "year": 1,
+        "month": 1,
+        "day": 1,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "microsecond": 0,
+        "offset_minutes": 0
+      },
+      "expected": "created_after=0001-01-01T12%3A00%3A00.000Z"
+    },
+    {
+      "name": "naive_datetime",
+      "kind": "naive_datetime",
+      "value": {
+        "year": 2026,
+        "month": 12,
+        "day": 1,
+        "hour": 0,
+        "minute": 0,
+        "second": 0,
+        "microsecond": 0,
+        "offset_minutes": null
+      },
+      "error": "invalid_query"
+    },
+    {
+      "name": "date_only",
+      "kind": "date",
+      "value": {
+        "year": 2026,
+        "month": 12,
+        "day": 1
+      },
+      "error": "invalid_query"
+    },
+    {
+      "name": "invalid_date",
+      "kind": "invalid_date",
+      "value": null,
+      "error": "invalid_query"
+    },
+    {
+      "name": "string_with_offset_unchanged",
+      "kind": "string",
+      "value": "2026-12-01T00:00:00+02:00",
+      "expected": "created_after=2026-12-01T00%3A00%3A00%2B02%3A00"
+    },
+    {
+      "name": "string_z_unchanged",
+      "kind": "string",
+      "value": "2026-12-01T00:00:00Z",
+      "expected": "created_after=2026-12-01T00%3A00%3A00Z"
+    },
+    {
+      "name": "date_string_unchanged",
+      "kind": "string",
+      "value": "2026-12-01",
+      "expected": "created_after=2026-12-01"
+    },
+    {
+      "name": "number",
+      "kind": "number",
+      "value": 5,
+      "expected": "created_after=5"
+    },
+    {
+      "name": "boolean_true",
+      "kind": "boolean",
+      "value": true,
+      "expected": "created_after=true"
+    },
+    {
+      "name": "boolean_false",
+      "kind": "boolean",
+      "value": false,
+      "expected": "created_after=false"
+    }
+  ],
+  "pagination": [
+    {
+      "name": "normal",
+      "pages": [
+        {
+          "items": 2,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 1,
+          "has_more": false,
+          "next_cursor": null
+        }
+      ],
+      "expect": {
+        "items": 3,
+        "requests": 2,
+        "error": null
+      }
+    },
+    {
+      "name": "has_more_without_cursor_stops",
+      "pages": [
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": null
+        }
+      ],
+      "expect": {
+        "items": 1,
+        "requests": 1,
+        "error": null
+      }
+    },
+    {
+      "name": "one_empty_page_is_tolerated",
+      "pages": [
+        {
+          "items": 0,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 1,
+          "has_more": false,
+          "next_cursor": null
+        }
+      ],
+      "expect": {
+        "items": 1,
+        "requests": 2,
+        "error": null
+      }
+    },
+    {
+      "name": "repeated_cursor",
+      "pages": [
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c1"
+        }
+      ],
+      "expect": {
+        "items": 2,
+        "requests": 2,
+        "error": "pagination_loop"
+      }
+    },
+    {
+      "name": "cursor_cycle",
+      "pages": [
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c2"
+        },
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c1"
+        }
+      ],
+      "expect": {
+        "items": 3,
+        "requests": 3,
+        "error": "pagination_loop"
+      }
+    },
+    {
+      "name": "starting_cursor_repeated",
+      "start_cursor": "c0",
+      "pages": [
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c0"
+        }
+      ],
+      "expect": {
+        "items": 1,
+        "requests": 1,
+        "error": "pagination_loop"
+      }
+    },
+    {
+      "name": "empty_pages_twice",
+      "pages": [
+        {
+          "items": 0,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 0,
+          "has_more": true,
+          "next_cursor": "c2"
+        }
+      ],
+      "expect": {
+        "items": 0,
+        "requests": 2,
+        "error": "pagination_loop"
+      }
+    },
+    {
+      "name": "empty_after_items_then_empty",
+      "pages": [
+        {
+          "items": 1,
+          "has_more": true,
+          "next_cursor": "c1"
+        },
+        {
+          "items": 0,
+          "has_more": true,
+          "next_cursor": "c2"
+        },
+        {
+          "items": 0,
+          "has_more": true,
+          "next_cursor": "c3"
+        }
+      ],
+      "expect": {
+        "items": 1,
+        "requests": 3,
+        "error": "pagination_loop"
+      }
+    }
+  ],
+  "first_page_memo": [
+    {
+      "name": "failure_is_not_kept",
+      "responses": [
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        }
+      ],
+      "expect": {
+        "takes": [
+          {
+            "error": "APIError"
+          },
+          "ok",
+          "ok"
+        ],
+        "requests": 2
+      }
+    },
+    {
+      "name": "success_is_kept",
+      "responses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 500,
+          "type": "api_error",
+          "code": "internal_error"
+        }
+      ],
+      "expect": {
+        "takes": [
+          "ok",
+          "ok"
+        ],
+        "requests": 1
+      }
+    }
+  ]
+}

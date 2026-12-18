@@ -1,0 +1,4802 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Atrapa API",
+    "version": "1.0.0",
+    "summary": "Collect invoices from your users' mailboxes and ad accounts.",
+    "description": "Atrapa (by Vuala) connects your end-users' Gmail, Outlook, IMAP, Amazon Business and Meta Ads accounts, extracts their invoices and reads the documents (OCR).\n\n**Authentication.** `/v1` uses an API key: `Authorization: Bearer atr_live_…` (server-side only).\n\n**AI assistants.** AI assistants connect through the MCP endpoint shown on the dashboard AI agents page; it is not part of this REST reference.\n\n**Errors.** Every non-2xx response has the body `{\"error\": {\"type\", \"code\", \"message\", \"request_id\", \"param?\"}}`. An object that belongs to another account is a 404, never a 403. Not listed on each operation: 413 `invalid_request_error/payload_too_large` (a JSON body over 1 MiB), 415 `invalid_request_error/unsupported_media_type` (a body in a content type the API does not read; send `application/json`), and 404 `not_found_error/route_not_found` for a method and path the API does not serve. A request that does not come through `https://vualapp.com` (for example straight to the origin) is refused with 403 `permission_error/origin_not_allowed`.\n\n**Responses every operation can return.** Every operation needs authentication and is rate limited, so each one lists 401, 429, 500 and 503. A 503 is `service_unavailable/atrapa_disabled` while Atrapa is temporarily switched off, or `api_error/service_unavailable` when the service cannot read its own on/off switch (a fault, not a planned stop); it applies to the whole API, the dashboard API included.\n\n**Answers from the vualapp.com edge.** These come from the edge in front of the API, with the same body and a request id from the edge, and are not listed on each operation: 502 `api_error/upstream_unavailable` when the API could not be reached, 504 `api_error/upstream_timeout` when it did not answer in time, and 503 `service_unavailable/atrapa_disabled` (with `Retry-After`) whenever the edge cannot forward to the API: Atrapa switched off there, or the edge not configured for it. Such a request is not forwarded anywhere. Retry later; for a `POST`, retry with the same `Idempotency-Key`.\n\n**Pagination.** Lists take `limit` (1–100, default 20) and `cursor`, newest first, and return `{\"object\": \"list\", \"data\", \"has_more\", \"next_cursor\"}`.\n\n**Idempotency.** Every `POST` on `/v1` accepts an optional `Idempotency-Key` header (24 h). A replay returns the stored response with `Idempotent-Replayed: true`. A response that carries a secret is stored without it, so a replay never shows the secret again: replaying `POST /v1/event-subscriptions` returns the subscription without `secret`. **Stored** under the key (final for it, replayed for 24 h): every 2xx, every other 4xx, and a 500 produced after the request started running: its outcome is unknown (the write may have been saved), so the same key never runs the request again; the replay carries the original body and request id. **Released** (a retry with the same key runs the request again): 408, 425, 429, any answer with `Retry-After`, every 501, 502, 503 and 504 (for example 503 `dependency_unavailable` or `atrapa_disabled`), the 409 codes `sync_in_progress`, `request_in_progress` and `billing_unavailable`, and any refusal before the request started running (an invalid `Idempotency-Key`, authentication, rate limit). While the first request with a key is running (it can run for up to 30 s), the same key answers 409 `request_in_progress` with `Retry-After: 2`: ask again with the same key after that many seconds (a new key could run the request twice); this answer is never stored. A replayed error (a stored 400, 404, 409 or 500) also carries `Idempotent-Replayed: true`. If the API is stopped mid-request (it ran past its time limit; the edge then answers 504), the key stays locked for 120 s and a retry after that runs the request again, so a write saved just before the stop can happen twice: if that matters, check with a `GET` before retrying after a 504. `DELETE` takes no idempotency key: a repeated `DELETE` of an object that is already deleted answers 404 `resource_missing`.\n\n**Rate limits.** Per API key, per minute (default 600). Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`; a 429 adds `Retry-After`.\n\n**Ids.** `usr_`, `conn_`, `inv_`, `dst_`, `cs_`, `evt_`, `esub_`, `dlv_`, `key_` followed by 32 lowercase hex characters. A path id that does not have this exact form is answered 404 `resource_missing`, like an id that does not exist. Objects of your own account (not an end-user) have `user_id: null`; filters accept `user_id=self`.\n\n**Events** are signed with `Atrapa-Signature` (see the webhooks section) and delivered at least once. A failed delivery is retried with exponential backoff for up to 72 hours; a manual resend restarts that window. An endpoint that does not answer at all (timeout, refused connection) is tried again after a growing pause, from 1 to 15 minutes, and at once after a test event or a resend. Reject a request whose signature timestamp is more than 5 minutes from now, in either direction (too old or in the future).",
+    "contact": {
+      "name": "Atrapa",
+      "url": "https://vualapp.com/atrapapp"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://vualapp.com/atrapapp/api",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/connect/sessions": {
+      "post": {
+        "operationId": "createConnectSession",
+        "summary": "Create a connect session",
+        "description": "Upserts the end-user by `external_user_id`, then returns a single-use URL to send them to. 409 `user_disabled` when the end-user is disabled; 409 `invalid_state` when your account is disabled. The session is bound to the first browser that opens the URL: opening it later in another browser shows an error page. `return_url` must match one of your allowed return URLs.",
+        "tags": [
+          "Connect"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectSessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/platforms": {
+      "get": {
+        "operationId": "listPlatforms",
+        "summary": "List platforms",
+        "tags": [
+          "Connect"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "All platforms in one page. The response uses the list envelope, but `has_more` is always false and `next_cursor` always null; the operation takes no `limit` or `cursor`. The staging-only `mock` platform is not listed."
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "operationId": "listUsers",
+        "summary": "List end-users",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "name": "external_user_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "disabled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/users/{user_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "get": {
+        "operationId": "getUser",
+        "summary": "Get an end-user",
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteUser",
+        "summary": "Delete an end-user",
+        "description": "Default: deletes the end-user's connections (revoking access at the provider) and destinations, stops syncing and frees `external_user_id`; invoices and their files are kept. With `purge=true`: hard delete of the end-user and everything on it (connections, invoices, invoice details, files, destinations, and events that contain their data); usage already counted is kept. 409 `purge_unavailable` when hard delete is not enabled for this deployment. Returns the user with status `deleted` (200 when the purge is complete, 202 while it is still running); afterwards a purged user answers 404. A repeated `DELETE` of an object that is already deleted answers 404 `resource_missing`, except `DELETE ?purge=true` while that purge is still running (202) (DELETE takes no idempotency key).",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Purge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "purge=true not finished yet: a sync of this end-user is running, or it has more invoices than one request deletes. The user is deleted now and the purge completes within minutes (after the sync ends). Repeating `DELETE ?purge=true` meanwhile answers 202 again; once the purge is complete the id answers 404.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/users/{user_id}/disable": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "post": {
+        "operationId": "disableUser",
+        "summary": "Disable an end-user",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/users/{user_id}/enable": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "post": {
+        "operationId": "enableUser",
+        "summary": "Enable an end-user",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/users/{user_id}/destinations": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "get": {
+        "operationId": "listUserDestinations",
+        "summary": "List an end-user's destinations",
+        "tags": [
+          "Destinations"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUserDestination",
+        "summary": "Add a webhook destination",
+        "description": "Webhook limits (defaults): at most 5 live webhook destinations per user (team) and the account cap (409 `limit_reached`); the same URL (compared without `#fragment` and without a trailing dot in the host) only once per user (409 `duplicate_destination`); at most 20 destination creates and deletes per minute per account (429). The URL is stored normalised. An end-user gets webhook destinations only: email destinations exist only for your own account (dashboard `POST /app/destinations`), so `type: email` here answers 400 `validation_failed`.",
+        "tags": [
+          "Destinations"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Destination"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/users/{user_id}/destinations/{destination_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        },
+        {
+          "$ref": "#/components/parameters/DestinationId"
+        }
+      ],
+      "delete": {
+        "operationId": "deleteUserDestination",
+        "summary": "Delete a destination",
+        "tags": [
+          "Destinations"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Destination"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "A repeated `DELETE` of an object that is already deleted answers 404 `resource_missing` (DELETE takes no idempotency key)."
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "summary": "List connections",
+        "description": "A well-formed `user_id` filter that names no end-user of this account answers 404 `resource_missing` (a malformed one answers 400).",
+        "tags": [
+          "Connections"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/UserFilter"
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ConnectablePlatformId"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ConnectionStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ConnectionId"
+        }
+      ],
+      "get": {
+        "operationId": "getConnection",
+        "summary": "Get a connection",
+        "tags": [
+          "Connections"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConnection",
+        "summary": "Delete a connection",
+        "description": "Default: revokes access at the provider, wipes the stored credentials and stops syncing; invoices and their files are kept. With `purge=true`: hard delete of the connection, its invoices, invoice details, files and the events that contain their data; usage already counted is kept. 409 `purge_unavailable` when hard delete is not enabled for this deployment. Returns status `deleted` (200 when the purge is complete, 202 while it is still running); afterwards a purged connection answers 404. A repeated `DELETE` of an object that is already deleted answers 404 `resource_missing`, except `DELETE ?purge=true` while that purge is still running (202) (DELETE takes no idempotency key).",
+        "tags": [
+          "Connections"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Purge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "purge=true not finished yet: this connection is syncing, or it has more invoices than one request deletes. Access is removed now and the purge completes within minutes (after the sync ends). Repeating `DELETE ?purge=true` meanwhile answers 202 again; once the purge is complete the id answers 404.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection_id}/sync": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ConnectionId"
+        }
+      ],
+      "post": {
+        "operationId": "syncConnection",
+        "summary": "Start a sync now",
+        "description": "Atrapa syncs every active connection by itself about every 24 hours; this starts a sync now (the next automatic one is then counted from it). 409 `sync_in_progress` when a sync of this connection is running, and also when a sync started less than 15 minutes ago (no `Retry-After`; try again later).",
+        "tags": [
+          "Connections"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted; the sync runs in the background.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection_id}/disable": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ConnectionId"
+        }
+      ],
+      "post": {
+        "operationId": "disableConnection",
+        "summary": "Disable a connection",
+        "tags": [
+          "Connections"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "When a sync is running, the connection is reported `disabled` at once with `disable_pending: true`; Atrapa switches the account off when the sync ends."
+      }
+    },
+    "/v1/connections/{connection_id}/enable": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ConnectionId"
+        }
+      ],
+      "post": {
+        "operationId": "enableConnection",
+        "summary": "Enable a connection",
+        "tags": [
+          "Connections"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/invoices": {
+      "get": {
+        "operationId": "listInvoices",
+        "summary": "List invoices",
+        "description": "A well-formed `user_id` or `connection_id` filter that names nothing of this account answers 404 `resource_missing` (a malformed one answers 400).",
+        "tags": [
+          "Invoices"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/UserFilter"
+          },
+          {
+            "name": "connection_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^conn_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "created_after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "created_before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "details_status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DetailsStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InvoiceId"
+        }
+      ],
+      "get": {
+        "operationId": "getInvoice",
+        "summary": "Get an invoice (with details)",
+        "tags": [
+          "Invoices"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice_id}/file": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InvoiceId"
+        }
+      ],
+      "get": {
+        "operationId": "getInvoiceFile",
+        "summary": "Download the invoice file",
+        "tags": [
+          "Invoices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Only with `Accept: application/json`: the signed URL and its expiry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceFileLink"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect to a signed URL of the file (valid 1 hour).",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Location": {
+                "description": "Signed URL of the file, valid for 1 hour.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Answers 302 to a signed URL of the file (valid 1 hour). With `Accept: application/json` it answers 200 `{url, expires_at}` instead, for clients that should not follow a redirect."
+      }
+    },
+    "/v1/event-subscriptions": {
+      "get": {
+        "operationId": "listEventSubscriptions",
+        "summary": "List event subscriptions",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventSubscriptionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEventSubscription",
+        "summary": "Create an event subscription",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventSubscriptionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created (with `secret`); on an idempotent replay (`Idempotent-Replayed: true`) the same subscription without `secret`.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EventSubscriptionWithSecret"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EventSubscription"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "At most 20 live (not deleted) subscriptions per account: one more answers 409 `limit_reached`. The response carries the signing `secret` once. A replay of the same `Idempotency-Key` returns the subscription without `secret` (secrets are never stored with the idempotent response)."
+      }
+    },
+    "/v1/event-subscriptions/{subscription_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SubscriptionId"
+        }
+      ],
+      "delete": {
+        "operationId": "deleteEventSubscription",
+        "summary": "Delete an event subscription",
+        "description": "Returns the subscription with `enabled: false` and `deleted: true`. Soft-deletes the subscription and fails its pending deliveries in one transaction; a second call or another account's id answers 404 `resource_missing` (DELETE takes no idempotency key).",
+        "tags": [
+          "Events"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventSubscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/event-subscriptions/{subscription_id}/test": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SubscriptionId"
+        }
+      ],
+      "post": {
+        "operationId": "testEventSubscription",
+        "summary": "Send a test event",
+        "description": "If the endpoint had stopped answering, the test event is sent on the next delivery run instead of after the pause.",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "An `event.test` event queued for this subscription only.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "List events",
+        "description": "Events older than 30 days are deleted; after that the event id answers 404 on read and on resend. A well-formed `user_id` filter that names no end-user of this account answers 404 `resource_missing` (a malformed one answers 400).",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/UserFilter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/events/{event_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/EventId"
+        }
+      ],
+      "get": {
+        "operationId": "getEvent",
+        "summary": "Get an event and its deliveries",
+        "description": "Events older than 30 days are deleted; after that the event id answers 404 on read and on resend.",
+        "tags": [
+          "Events"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventWithDeliveries"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/events/{event_id}/resend": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/EventId"
+        }
+      ],
+      "post": {
+        "operationId": "resendEvent",
+        "summary": "Resend an event",
+        "description": "Events older than 30 days are deleted; after that the event id answers 404 on read and on resend. A resend restarts the 72-hour retry window of the event's deliveries, and an endpoint that stopped answering is tried again at once, unless a retry to it is already under way; the resent deliveries then follow that retry's outcome. A delivery being sent right now as a probe keeps its attempt; its retry horizon restarts and it is listed as pending. `event.test` is resent only to its own subscription.",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Deliveries to every enabled matching subscription are queued again.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventWithDeliveries"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/KeyedBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/KeyedNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyedConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/IdempotencyMismatch"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/KeyedInternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Usage for a month",
+        "tags": [
+          "Usage"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Month"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "connection.connected": {
+      "post": {
+        "operationId": "onConnectionConnected",
+        "summary": "connection.connected event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_ConnectionConnected"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "connection.disconnected": {
+      "post": {
+        "operationId": "onConnectionDisconnected",
+        "summary": "connection.disconnected event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_ConnectionDisconnected"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "connection.sync_completed": {
+      "post": {
+        "operationId": "onConnectionSyncCompleted",
+        "summary": "connection.sync_completed event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_ConnectionSyncCompleted"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "invoice.extracted": {
+      "post": {
+        "operationId": "onInvoiceExtracted",
+        "summary": "invoice.extracted event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_InvoiceExtracted"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "invoice.details_ready": {
+      "post": {
+        "operationId": "onInvoiceDetailsReady",
+        "summary": "invoice.details_ready event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_InvoiceDetailsReady"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "usage.limit_reached": {
+      "post": {
+        "operationId": "onUsageLimitReached",
+        "summary": "usage.limit_reached event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_UsageLimitReached"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    },
+    "event.test": {
+      "post": {
+        "operationId": "onEventTest",
+        "summary": "event.test event",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "Atrapa-Signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`. Several `v1=` values may be present while a secret rotates; accept the request when any matches. Reject a timestamp more than 5 minutes from now, in either direction (older, or in the future).",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+(,v1=[0-9a-f]{64})+$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "Same as `id` in the body. Deliveries are at-least-once: de-duplicate on it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^evt_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "Atrapa-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event_EventTest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any other status, a timeout (10 s) or a redirect counts as a failure and is retried with exponential backoff for up to 72 hours from the event or from its last manual resend. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConnectablePlatformId": {
+        "type": "string",
+        "description": "A platform an end-user can connect, as listed by `GET /v1/platforms`. The staging-only `mock` value of `PlatformId` is never accepted as input.",
+        "enum": [
+          "gmail",
+          "outlook",
+          "amazon_business",
+          "meta_ads",
+          "imap"
+        ]
+      },
+      "Connection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "user_id",
+          "platform",
+          "email",
+          "label",
+          "status",
+          "sync_blocked_reason",
+          "last_synced_at",
+          "last_checked_at",
+          "sync_progress",
+          "initial_sync_completed",
+          "history_days",
+          "created_at",
+          "disable_pending"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Connection id (`conn_` + 32 hex).",
+            "pattern": "^conn_[0-9a-f]{32}$",
+            "examples": [
+              "conn_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "connection"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "platform": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlatformId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Mailbox address, only when the account identifier looks like an email address."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The account identifier exactly as the platform reports it (Meta Ads: the account display name)."
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus"
+          },
+          "sync_blocked_reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SyncBlockedReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_synced_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End of the last successful sync. Atrapa syncs each active connection about every 24 hours, counted from the later of the last sync and the last start.",
+            "format": "date-time"
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last time Atrapa observed this connection.",
+            "format": "date-time"
+          },
+          "sync_progress": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Progress of the running sync, 0–100.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "initial_sync_completed": {
+            "type": "boolean",
+            "description": "True once the first sync after connecting has finished."
+          },
+          "history_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days of history fetched on the first sync.",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "disable_pending": {
+            "type": "boolean",
+            "description": "True while a disable waits for the running sync to end (`status` is already `disabled`); false otherwise."
+          }
+        }
+      },
+      "ConnectionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "ConnectionStatus": {
+        "type": "string",
+        "description": "Derived status, in precedence order: `deleted` (deleted or being deleted), `disabled`, `needs_reconnect` (the provider session ended: the end-user must connect again), `syncing` (`error` when a sync has been running for more than 20 minutes), `error` (last sync failed), `connected`.",
+        "enum": [
+          "connected",
+          "syncing",
+          "needs_reconnect",
+          "error",
+          "disabled",
+          "deleted"
+        ]
+      },
+      "ConnectSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "url",
+          "user_id",
+          "platforms",
+          "destinations",
+          "return_url",
+          "history_days",
+          "expires_at",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Connect session id (`cs_` + 32 hex).",
+            "pattern": "^cs_[0-9a-f]{32}$",
+            "examples": [
+              "cs_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "connect_session"
+          },
+          "url": {
+            "type": "string",
+            "description": "Send the end-user here. Single use; expires at `expires_at`.",
+            "format": "uri"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "platforms": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlatformId"
+            }
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "google_drive"
+              ]
+            }
+          },
+          "return_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "history_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ConnectSessionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "external_user_id",
+          "return_url"
+        ],
+        "properties": {
+          "external_user_id": {
+            "type": "string",
+            "description": "Your id for the end-user. Creates the end-user on first use, reuses it afterwards.",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "description": "End-user display name (create or update).",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "description": "Free-form label stored on the end-user.",
+            "maxLength": 200
+          },
+          "platforms": {
+            "type": "array",
+            "description": "Platforms offered on the connect page. Omit for all.",
+            "items": {
+              "$ref": "#/components/schemas/ConnectablePlatformId"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "destinations": {
+            "type": "array",
+            "description": "Destinations the end-user may add on the connect page.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "google_drive"
+              ]
+            },
+            "uniqueItems": true,
+            "default": []
+          },
+          "return_url": {
+            "type": "string",
+            "description": "Where the end-user is sent back to, with `?session=<cs_id>&status=connected|failed|cancelled`. Must be an `https` URL without a user name or password (`http://localhost` and `http://127.0.0.1` are also accepted outside production) and must match one of the allowed return URLs in your settings: same origin (scheme, host and port), and the same path or a path below it. Otherwise 400 `return_url_not_allowed`.",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "history_days": {
+            "type": "integer",
+            "description": "Days of history to fetch on the first sync.",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 30
+          }
+        }
+      },
+      "Delivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subscription_id",
+          "status",
+          "attempts",
+          "next_attempt_at",
+          "last_attempt_at",
+          "last_status_code",
+          "last_error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Delivery id (`dlv_` + 32 hex).",
+            "pattern": "^dlv_[0-9a-f]{32}$",
+            "examples": [
+              "dlv_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "subscription_id": {
+            "type": "string",
+            "description": "Event subscription id (`esub_` + 32 hex).",
+            "pattern": "^esub_[0-9a-f]{32}$",
+            "examples": [
+              "esub_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many times Atrapa has tried to deliver it so far."
+          },
+          "next_attempt_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_attempt_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_status_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "One subscription × one event. The history is this summary (an attempt count and the last attempt), not a list of attempts."
+      },
+      "Destination": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "user_id",
+          "type",
+          "status",
+          "webhook_url",
+          "emails",
+          "folder_id",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Destination id (`dst_` + 32 hex).",
+            "pattern": "^dst_[0-9a-f]{32}$",
+            "examples": [
+              "dst_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "destination"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/DestinationType"
+          },
+          "status": {
+            "type": "string",
+            "description": "`needs_reconnect`: the Drive grant was revoked; `needs_attention`: deliveries keep failing; `disabled`: turned off after repeated failures.",
+            "enum": [
+              "active",
+              "needs_reconnect",
+              "needs_attention",
+              "disabled",
+              "deleted"
+            ]
+          },
+          "webhook_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For `webhook`.",
+            "format": "uri"
+          },
+          "emails": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "For `email`."
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For `google_drive`: the target folder."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "DestinationCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "webhook_url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "webhook"
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "https URL that receives each file as a POST.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        }
+      },
+      "DestinationList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Destination"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "DestinationType": {
+        "type": "string",
+        "enum": [
+          "webhook",
+          "google_drive",
+          "email"
+        ]
+      },
+      "DetailsStatus": {
+        "type": "string",
+        "description": "`pending`: OCR not finished (or not started); `ready`: `details` is set; `failed`: the document could not be read.",
+        "enum": [
+          "pending",
+          "ready",
+          "failed"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "code",
+              "message",
+              "request_id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Error class.",
+                "enum": [
+                  "invalid_request_error",
+                  "authentication_error",
+                  "permission_error",
+                  "not_found_error",
+                  "conflict_error",
+                  "idempotency_error",
+                  "rate_limit_error",
+                  "api_error",
+                  "service_unavailable"
+                ]
+              },
+              "code": {
+                "type": "string",
+                "description": "Stable machine-readable code (see the error table in the docs).",
+                "examples": [
+                  "resource_missing"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable message. Do not parse."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The `x-request-id` of the failed request.",
+                "pattern": "^[A-Za-z0-9_-]{8,64}$"
+              },
+              "param": {
+                "type": "string",
+                "description": "The request field or path parameter at fault, when there is one."
+              }
+            }
+          }
+        }
+      },
+      "Event": {
+        "description": "An event. `type` selects the shape of `data` (see the `Event_…` schemas).",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Event_ConnectionConnected"
+          },
+          {
+            "$ref": "#/components/schemas/Event_ConnectionDisconnected"
+          },
+          {
+            "$ref": "#/components/schemas/Event_ConnectionSyncCompleted"
+          },
+          {
+            "$ref": "#/components/schemas/Event_InvoiceExtracted"
+          },
+          {
+            "$ref": "#/components/schemas/Event_InvoiceDetailsReady"
+          },
+          {
+            "$ref": "#/components/schemas/Event_UsageLimitReached"
+          },
+          {
+            "$ref": "#/components/schemas/Event_EventTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "connection.connected": "#/components/schemas/Event_ConnectionConnected",
+            "connection.disconnected": "#/components/schemas/Event_ConnectionDisconnected",
+            "connection.sync_completed": "#/components/schemas/Event_ConnectionSyncCompleted",
+            "invoice.extracted": "#/components/schemas/Event_InvoiceExtracted",
+            "invoice.details_ready": "#/components/schemas/Event_InvoiceDetailsReady",
+            "usage.limit_reached": "#/components/schemas/Event_UsageLimitReached",
+            "event.test": "#/components/schemas/Event_EventTest"
+          }
+        }
+      },
+      "Event_ConnectionConnected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.connected"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventConnectionData"
+          }
+        }
+      },
+      "Event_ConnectionDisconnected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.disconnected"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventConnectionData"
+          }
+        }
+      },
+      "Event_ConnectionSyncCompleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "connection.sync_completed"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventConnectionData"
+          }
+        }
+      },
+      "Event_EventTest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "event.test"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventTestData"
+          }
+        }
+      },
+      "Event_InvoiceDetailsReady": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "invoice.details_ready"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventInvoiceData"
+          }
+        }
+      },
+      "Event_InvoiceExtracted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "invoice.extracted"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventInvoiceData"
+          }
+        }
+      },
+      "Event_UsageLimitReached": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "type": "string",
+            "const": "usage.limit_reached"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventLimitReachedData"
+          }
+        }
+      },
+      "EventConnectionData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connection"
+        ],
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/Connection"
+          }
+        }
+      },
+      "EventInvoiceData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "invoice"
+        ],
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          }
+        }
+      },
+      "EventLimitReachedData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "invoices",
+          "free_allowance",
+          "sync_blocked"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM (UTC).",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "invoices": {
+            "type": "integer",
+            "description": "Invoices counted this month."
+          },
+          "free_allowance": {
+            "type": "integer"
+          },
+          "sync_blocked": {
+            "type": "boolean",
+            "description": "True: syncing is stopped for your account and every end-user until a card is added (`sync_blocked_reason` = `quota`)."
+          }
+        }
+      },
+      "EventList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "EventSubscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "url",
+          "description",
+          "event_types",
+          "enabled",
+          "secret_hint",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event subscription id (`esub_` + 32 hex).",
+            "pattern": "^esub_[0-9a-f]{32}$",
+            "examples": [
+              "esub_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event_subscription"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "connection.connected",
+                "connection.disconnected",
+                "connection.sync_completed",
+                "invoice.extracted",
+                "invoice.details_ready",
+                "usage.limit_reached",
+                "*"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "secret_hint": {
+            "type": "string",
+            "description": "Last characters of the signing secret."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Present (true) on the response of DELETE."
+          }
+        },
+        "description": "Where events are sent. At most 20 live subscriptions per account. Atrapa never disables a subscription on its own; failing deliveries are retried for up to 72 hours (a manual resend restarts that window), then marked failed. An endpoint that does not answer at all is tried again after a growing pause (1 to 15 minutes), and at once after a test event or a resend."
+      },
+      "EventSubscriptionCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "event_types"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https endpoint. Resolved and checked against private address ranges at send time; redirects are not followed.",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "event_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "connection.connected",
+                "connection.disconnected",
+                "connection.sync_completed",
+                "invoice.extracted",
+                "invoice.details_ready",
+                "usage.limit_reached",
+                "*"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "EventSubscriptionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventSubscription"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "EventSubscriptionWithSecret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "url",
+          "description",
+          "event_types",
+          "enabled",
+          "secret_hint",
+          "created_at",
+          "secret"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event subscription id (`esub_` + 32 hex).",
+            "pattern": "^esub_[0-9a-f]{32}$",
+            "examples": [
+              "esub_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event_subscription"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "connection.connected",
+                "connection.disconnected",
+                "connection.sync_completed",
+                "invoice.extracted",
+                "invoice.details_ready",
+                "usage.limit_reached",
+                "*"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "secret_hint": {
+            "type": "string",
+            "description": "Last characters of the signing secret."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Present (true) on the response of DELETE."
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (`atrsec_…`). Returned once.",
+            "pattern": "^atrsec_[A-Za-z0-9_-]{43}$"
+          }
+        }
+      },
+      "EventTestData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "connection.connected",
+          "connection.disconnected",
+          "connection.sync_completed",
+          "invoice.extracted",
+          "invoice.details_ready",
+          "usage.limit_reached",
+          "event.test"
+        ]
+      },
+      "EventWithDeliveries": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "api_version",
+          "created_at",
+          "user_id",
+          "data",
+          "deliveries"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id (`evt_` + 32 hex).",
+            "pattern": "^evt_[0-9a-f]{32}$",
+            "examples": [
+              "evt_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "event"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "2026-12-15"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user (null for your own account or account-level events) id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "data": {
+            "description": "Type-specific payload; the shape follows `type` exactly as in `Event`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventConnectionData"
+              },
+              {
+                "$ref": "#/components/schemas/EventInvoiceData"
+              },
+              {
+                "$ref": "#/components/schemas/EventLimitReachedData"
+              },
+              {
+                "$ref": "#/components/schemas/EventTestData"
+              }
+            ]
+          },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Delivery"
+            },
+            "description": "One entry per subscription the event was sent to, each with its attempt count."
+          }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "user_id",
+          "connection_id",
+          "platform",
+          "file_name",
+          "document_date",
+          "amount",
+          "currency_symbol",
+          "invoice_number",
+          "email",
+          "created_at",
+          "details_status",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Invoice id (`inv_` + 32 hex).",
+            "pattern": "^inv_[0-9a-f]{32}$",
+            "examples": [
+              "inv_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "invoice"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "End-user id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "connection_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Connection id (`conn_` + 32 hex).",
+            "pattern": "^conn_[0-9a-f]{32}$",
+            "examples": [
+              "conn_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "platform": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlatformId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "document_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date found by the extractor, YYYY-MM-DD.",
+            "format": "date"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Amount found by the extractor."
+          },
+          "currency_symbol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Currency symbol or code as found by the extractor."
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Sender and recipient when the invoice came from a mailbox."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "details_status": {
+            "$ref": "#/components/schemas/DetailsStatus"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "InvoiceDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "document_type",
+          "document_number",
+          "issue_date",
+          "due_date",
+          "currency",
+          "vendor",
+          "customer",
+          "line_items",
+          "subtotal",
+          "tax_amount",
+          "retention_amount",
+          "retention_rate",
+          "total"
+        ],
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "description": "Kind of document. `credit_note`: a refund / rectifying invoice (amounts may be negative). `unknown`: anything else the scanner read (for example a purchase order).",
+            "enum": [
+              "invoice",
+              "receipt",
+              "credit_note",
+              "unknown"
+            ]
+          },
+          "document_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issue_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD",
+            "format": "date"
+          },
+          "due_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD",
+            "format": "date"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 4217 code when recognised."
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/InvoiceVendor"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/InvoiceParty"
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItem"
+            }
+          },
+          "subtotal": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Before tax. The sign is kept."
+          },
+          "tax_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Total tax. The sign is kept (credit notes may be negative)."
+          },
+          "retention_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Withholding (e.g. IRPF), always >= 0."
+          },
+          "retention_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Withholding percent, always >= 0 (e.g. 15)."
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The sign is kept."
+          }
+        },
+        "description": "Fields read from the document itself (OCR). Document fields only: no accounting codes, no raw OCR. Numbers are passed through unrounded. Exactly the verified mapping in docs/contracts/structured-to-details.md (oracle: fixtures/details.sample.json)."
+      },
+      "InvoiceFileLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Signed URL of the file."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the URL stops working (1 hour after issue)."
+          }
+        },
+        "description": "`GET …/invoices/{invoice_id}/file` with `Accept: application/json`."
+      },
+      "InvoiceLineItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "quantity",
+          "unit_price",
+          "subtotal",
+          "tax_rate",
+          "tax_amount"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Line amount before tax."
+          },
+          "tax_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Percent, e.g. 21."
+          },
+          "tax_amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "InvoiceList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "InvoiceParty": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "tax_id"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "VAT / tax id as printed."
+          }
+        }
+      },
+      "InvoiceVendor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "tax_id",
+          "address",
+          "city",
+          "postal_code",
+          "region",
+          "country",
+          "email",
+          "phone",
+          "iban"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "VAT / tax id as printed."
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State, province or region as printed."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As printed (not normalised to a code)."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iban": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Platform": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "name",
+          "auth"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlatformId"
+          },
+          "object": {
+            "type": "string",
+            "const": "platform"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "auth": {
+            "type": "string",
+            "description": "How the end-user connects: OAuth consent, or mail-server login (IMAP).",
+            "enum": [
+              "oauth",
+              "imap"
+            ]
+          }
+        }
+      },
+      "PlatformId": {
+        "type": "string",
+        "description": "Platform a connection reads invoices from. `mock` exists on staging only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.",
+        "enum": [
+          "gmail",
+          "outlook",
+          "amazon_business",
+          "meta_ads",
+          "imap",
+          "mock"
+        ]
+      },
+      "PlatformList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Platform"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "Always false: the list is one page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Always null: the list is one page."
+          }
+        },
+        "description": "Every platform in one page (`has_more` false, `next_cursor` null)."
+      },
+      "SyncBlockedReason": {
+        "type": "string",
+        "description": "Why syncing is stopped although this object is not disabled itself: `customer_disabled` (your account is disabled), `unpaid` (payment failed), `quota` (free allowance used, no card), `user_disabled` (connections only: the end-user is disabled). Null when nothing blocks syncing.",
+        "enum": [
+          "customer_disabled",
+          "unpaid",
+          "quota",
+          "user_disabled"
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "month",
+          "invoices",
+          "free_allowance",
+          "billable_invoices",
+          "ocr_scans",
+          "syncs",
+          "sync_blocked_reason"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "usage"
+          },
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM (UTC).",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "invoices": {
+            "type": "integer",
+            "description": "Invoices counted this month (own account + end-users)."
+          },
+          "free_allowance": {
+            "type": "integer"
+          },
+          "billable_invoices": {
+            "type": "integer",
+            "description": "Invoices above the free allowance."
+          },
+          "ocr_scans": {
+            "type": "integer"
+          },
+          "syncs": {
+            "type": "integer"
+          },
+          "sync_blocked_reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SyncBlockedReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "external_user_id",
+          "name",
+          "label",
+          "status",
+          "sync_blocked_reason",
+          "sync_allowed",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "End-user id (`usr_` + 32 hex).",
+            "pattern": "^usr_[0-9a-f]{32}$",
+            "examples": [
+              "usr_0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "user"
+          },
+          "external_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your id for this end-user (the upsert key of POST /v1/connect/sessions). Null after deletion (it may be reused)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Free-form label you set."
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          },
+          "sync_blocked_reason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SyncBlockedReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sync_allowed": {
+            "type": "boolean",
+            "description": "True when this end-user's connections may sync now: the end-user and your account are active and nothing blocks syncing (`sync_blocked_reason` null: not over the free allowance without a card, payment not failed). While true, Atrapa syncs each active connection about every 24 hours."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "UserList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page exists."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` to get the next page; null on the last page."
+          }
+        }
+      },
+      "UserStatus": {
+        "type": "string",
+        "description": "`disabled`: you disabled this end-user (POST …/disable); syncing stops until you enable it. `deleted` is final. An automatic stop (quota, payment) is not a status: see `sync_blocked_reason`.",
+        "enum": [
+          "active",
+          "disabled",
+          "deleted"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "`invalid_request_error`: validation_failed, invalid_cursor, return_url_not_allowed, invalid_url.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "`conflict_error`: sync_in_progress, sync_not_allowed, user_disabled, invalid_state, limit_reached, purge_unavailable, billing_unavailable, duplicate_destination.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IdempotencyMismatch": {
+        "description": "`idempotency_error/key_reuse_mismatch`: the Idempotency-Key was used with another method, path or body.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "`api_error/internal_error`.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "KeyedBadRequest": {
+        "description": "`invalid_request_error`: validation_failed (also an invalid `Idempotency-Key`: not 1–255 printable ASCII characters), invalid_cursor, return_url_not_allowed, invalid_url. A 400 from the request itself is stored for the key and replayed with `Idempotent-Replayed: true`; a 400 for the key or the body format is not stored.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/IdempotentReplayed"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "KeyedConflict": {
+        "description": "`conflict_error` (sync_in_progress, sync_not_allowed, user_disabled, invalid_state, limit_reached, purge_unavailable, billing_unavailable, duplicate_destination) or `idempotency_error/request_in_progress` (the first request with this Idempotency-Key still runs; `Retry-After: 2`). The durable codes are stored for the key and replayed with `Idempotent-Replayed: true`; `sync_in_progress`, `billing_unavailable` and `request_in_progress` are not stored.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfterInProgress"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/IdempotentReplayed"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "KeyedInternalError": {
+        "description": "`api_error/internal_error`. Produced after the request started running, it is stored for the Idempotency-Key (the outcome is unknown, so the key never runs the request again) and replayed with the original body and request id and `Idempotent-Replayed: true`.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/IdempotentReplayed"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "KeyedNotFound": {
+        "description": "`not_found_error/resource_missing`. Also returned for objects that belong to another account. Stored for the Idempotency-Key; a replay carries `Idempotent-Replayed: true`.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/IdempotentReplayed"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "`not_found_error/resource_missing`. Also returned for objects that belong to another account.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "`rate_limit_error/rate_limited`.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "`authentication_error`: missing_credentials, invalid_api_key, revoked_api_key, invalid_token.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "`service_unavailable`: atrapa_disabled (temporarily switched off by the API, or the vualapp.com edge cannot forward to the API), dependency_unavailable (a dependency is down; on the dashboard API also while the project's signing keys are not loaded yet, with `Retry-After: 5`). Also `api_error/service_unavailable` when the service cannot read its own on/off switch (a fault, not a planned stop). Retry after `Retry-After` seconds when present.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "IdempotentReplayed": {
+        "description": "`true` when this response is a replay of an earlier request with the same Idempotency-Key.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true"
+          ]
+        }
+      },
+      "RateLimitLimit": {
+        "description": "Requests allowed in the current one-minute window.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimitRemaining": {
+        "description": "Requests left in the current window.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimitReset": {
+        "description": "Seconds until the window resets.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RequestId": {
+        "description": "Request id (`req_…`), always generated by Atrapa (an `x-request-id` you send is not reused); quote it to support.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RetryAfter": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RetryAfterInProgress": {
+        "description": "On `idempotency_error/request_in_progress`: `2`, the seconds to wait before asking again with the same Idempotency-Key. Absent on the other 409 codes of `/v1` (`sync_in_progress` included: try again later).",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "parameters": {
+      "ConnectionId": {
+        "name": "connection_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^conn_[0-9a-f]{32}$"
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "description": "`next_cursor` of the previous page.",
+        "schema": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "DestinationId": {
+        "name": "destination_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^dst_[0-9a-f]{32}$"
+        }
+      },
+      "EventId": {
+        "name": "event_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^evt_[0-9a-f]{32}$"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "description": "Optional. 1–255 printable ASCII characters, scoped to your account, kept 24 h. A retry with the same key replays the stored response. Stored: every 2xx, every other 4xx, and a 500 produced after the request started running (never run again with this key). Released, so a retry with the same key runs the request again: 408, 425, 429, any answer with `Retry-After`, every 501, 502, 503 and 504, the 409 codes `sync_in_progress`, `request_in_progress` and `billing_unavailable`, and any refusal before the request started running. While the first request with the key runs (up to 30 s), the same key answers 409 `request_in_progress` with `Retry-After: 2`: ask again with the same key after that, never with a new one. A request stopped mid-way by its time limit keeps the key locked for 120 s; a retry after that runs it again.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[\\x21-\\x7e]{1,255}$"
+        }
+      },
+      "InvoiceId": {
+        "name": "invoice_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^inv_[0-9a-f]{32}$"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Page size.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "Month": {
+        "name": "month",
+        "in": "query",
+        "description": "YYYY-MM (UTC). Default: the current month.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}$"
+        }
+      },
+      "Purge": {
+        "name": "purge",
+        "in": "query",
+        "description": "`true`: hard delete (see the operation description). Default `false`. Any other value than `true` or `false` → 400 `invalid_request_error`.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "SubscriptionId": {
+        "name": "subscription_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^esub_[0-9a-f]{32}$"
+        }
+      },
+      "UserFilter": {
+        "name": "user_id",
+        "in": "query",
+        "description": "`usr_…`, or `self` for your own account.",
+        "schema": {
+          "type": "string",
+          "pattern": "^(self|usr_[0-9a-f]{32})$"
+        }
+      },
+      "UserId": {
+        "name": "user_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^usr_[0-9a-f]{32}$"
+        }
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "atr_live_<40 base62>",
+        "description": "Secret API key from the dashboard. Server-side only."
+      }
+    }
+  }
+}

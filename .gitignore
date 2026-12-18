@@ -1,0 +1,19 @@
+# Environments, caches and build output.
+.venv/
+.venv-*/
+dist/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets never belong in this repository.
+.env
+.env.*
+.pypirc
+
+# Written by the export tooling; not part of the repository.
+.export-manifest.json
