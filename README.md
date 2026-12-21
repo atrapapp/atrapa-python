@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://atrapapp.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://atrapapp.com/press/atrapa-logo-white.png">
+      <img src="https://atrapapp.com/press/atrapa-logo.png" alt="Atrapa" width="220">
+    </picture>
+  </a>
+</p>
+
 # atrapa — Python SDK
 
 Official client for the [Atrapa API](https://vualapp.com/atrapapp) (invoice collection by Vuala).
