@@ -71,7 +71,7 @@ __all__ = [
 
 
 # Platform a connection reads invoices from. `mock` exists in test environments only: connections made with the test provider report it; it is never listed by `GET /v1/platforms` and never synced.
-PlatformId = Literal["gmail", "outlook", "amazon_business", "meta_ads", "imap", "mock"]
+PlatformId = Literal["gmail", "outlook", "amazon_business", "imap", "mock"]
 
 
 class ConnectSession(TypedDict):
@@ -88,7 +88,7 @@ class ConnectSession(TypedDict):
 
 
 # A platform an end-user can connect, as listed by `GET /v1/platforms`. The `mock` value of `PlatformId` (test environments only) is never accepted as input.
-ConnectablePlatformId = Literal["gmail", "outlook", "amazon_business", "meta_ads", "imap"]
+ConnectablePlatformId = Literal["gmail", "outlook", "amazon_business", "imap"]
 
 
 class ConnectSessionCreate(TypedDict):
@@ -524,6 +524,9 @@ class User(TypedDict):
     sync_blocked_reason: Optional[SyncBlockedReason]
     sync_allowed: bool
     created_at: Optional[str]
+    connections_count: NotRequired[int]
+    invoices_count: NotRequired[int]
+    last_activity_at: NotRequired[Optional[str]]
 
 
 class UserList(TypedDict):

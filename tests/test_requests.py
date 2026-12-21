@@ -160,3 +160,5 @@ def test_openapi_validation_catches_drift() -> None:
         assert_valid("#/components/schemas/User", {"id": "usr_x", "object": "user"})
     with pytest.raises(AssertionError):
         assert_valid("#/components/schemas/PlatformId", "microsoft_advertising")
+    with pytest.raises(AssertionError):
+        assert_valid("#/components/schemas/PlatformId", "meta_ads")  # not offered

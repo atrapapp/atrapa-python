@@ -154,12 +154,6 @@
               "auth": "oauth"
             },
             {
-              "id": "meta_ads",
-              "object": "platform",
-              "name": "Meta Ads",
-              "auth": "oauth"
-            },
-            {
               "id": "imap",
               "object": "platform",
               "name": "IMAP",
@@ -190,12 +184,6 @@
             "id": "amazon_business",
             "object": "platform",
             "name": "Amazon Business",
-            "auth": "oauth"
-          },
-          {
-            "id": "meta_ads",
-            "object": "platform",
-            "name": "Meta Ads",
             "auth": "oauth"
           },
           {
@@ -782,9 +770,9 @@
               "id": "conn_00000000000000000000000000002223",
               "object": "connection",
               "user_id": "usr_00000000000000000000000000001111",
-              "platform": "meta_ads",
+              "platform": "amazon_business",
               "email": null,
-              "label": "Acme Ads Account",
+              "label": null,
               "status": "connected",
               "sync_blocked_reason": null,
               "last_synced_at": "2026-12-15T09:58:00Z",
@@ -825,9 +813,9 @@
             "id": "conn_00000000000000000000000000002223",
             "object": "connection",
             "user_id": "usr_00000000000000000000000000001111",
-            "platform": "meta_ads",
+            "platform": "amazon_business",
             "email": null,
-            "label": "Acme Ads Account",
+            "label": null,
             "status": "connected",
             "sync_blocked_reason": null,
             "last_synced_at": "2026-12-15T09:58:00Z",
