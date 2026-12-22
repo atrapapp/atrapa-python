@@ -358,7 +358,10 @@ class Users(_SyncResource):
         max_retries: Optional[int] = None,
         extra_headers: Optional[Headers] = None,
     ) -> User:
-        """``DELETE /v1/users/{user_id}``: returns the user with status ``deleted``; invoices are kept.
+        """``DELETE /v1/users/{user_id}``: returns the user with status ``deleted``.
+
+        The stored invoice files are not erased, but the end-user's invoices no longer appear in
+        the lists or the API (404), so download what you need first.
 
         ``purge=True`` hard-deletes everything of the end-user; the API refuses it with 409
         ``purge_unavailable`` unless hard delete is enabled for the deployment.
@@ -1015,7 +1018,10 @@ class AsyncUsers(_AsyncResource):
         max_retries: Optional[int] = None,
         extra_headers: Optional[Headers] = None,
     ) -> User:
-        """``DELETE /v1/users/{user_id}``: returns the user with status ``deleted``; invoices are kept.
+        """``DELETE /v1/users/{user_id}``: returns the user with status ``deleted``.
+
+        The stored invoice files are not erased, but the end-user's invoices no longer appear in
+        the lists or the API (404), so download what you need first.
 
         ``purge=True`` hard-deletes everything of the end-user; the API refuses it with 409
         ``purge_unavailable`` unless hard delete is enabled for the deployment.

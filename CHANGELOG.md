@@ -3,6 +3,14 @@
 All notable changes to this package. Versions follow [Semantic Versioning](https://semver.org); while the
 version is 0.x, a minor release may contain breaking changes.
 
+## 0.1.1
+
+Documentation text only; no change in behaviour.
+
+- Deleting an end-user: corrected the description and code comments. The end-user's invoices no longer appear in
+  the lists or the API afterwards (the stored invoice files are not erased), so download what you need first.
+  0.1.0 said that the invoices are kept. Deleting a connection still keeps its invoices.
+
 ## 0.1.0 — initial release
 
 First public release of the official Python SDK for the Atrapa API (API version `2026-12-15`).

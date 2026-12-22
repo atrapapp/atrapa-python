@@ -1,6 +1,6 @@
 [project]
 name = "atrapa"
-version = "0.1.0"
+version = "0.1.1"
 description = "Official Python SDK for the Atrapa API (invoice collection by Vuala). Server-side only."
 readme = "README.md"
 license = "Apache-2.0"

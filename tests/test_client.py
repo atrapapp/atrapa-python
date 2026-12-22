@@ -35,7 +35,7 @@ def test_version_matches_pyproject() -> None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
     assert match is not None
-    assert __version__ == match.group(1) == "0.1.0"
+    assert __version__ == match.group(1) == "0.1.1"
 
 
 def test_default_headers_and_user_agent() -> None:
